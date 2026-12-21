@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{Benchmark chính trên 70 scenario TEST. Runtime và expanded là median trên toàn bộ run; gap là median trên các successful run. $N$ là số run: thuật toán deterministic đóng góp một run mỗi scenario, ACO có 30 seed mỗi scenario. ACO không có expanded-node metric.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Thuật toán & Map family & $N$ & Thành công (\%) & Runtime (ms) & Gap & Expanded \\
+\midrule
+A$^*$ & room & 40 & 100.0 & 525.0 & 0.0000 & 36,722.0 \\
+A$^*$ & maze & 30 & 100.0 & 969.6 & 0.0000 & 92,428.5 \\
+Theta$^*$ & room & 40 & 100.0 & 2,325.8 & -0.0470 & 37,014.0 \\
+Theta$^*$ & maze & 30 & 100.0 & 5,330.7 & -0.0347 & 92,375.5 \\
+JPS & room & 40 & 100.0 & 31.6 & 0.0000 & 301.5 \\
+JPS & maze & 30 & 100.0 & 49.8 & 0.0000 & 1,010.0 \\
+\midrule
+ACO naive & room & 1,200 & 2.5 & 500.5 & 0.0994 & n/a \\
+ACO naive & maze & 900 & 0.0 & 500.3 & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize A$^*$ và JPS có gap đúng bằng 0 trên mọi scenario (đã kiểm chứng so với theoretical optimum); Theta$^*$ có gap âm vì any-angle path có thể ngắn hơn grid path. Gap của ACO naive chỉ dựa trên 30 successful run (room); nó không có successful maze run nào. Nguồn: \path{results/final/main.csv}.
+\end{minipage}
+\end{table}

@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+\centering
+\caption{Các ACO variant trên 70 scenario TEST với 30 seed mỗi scenario. Mọi variant dùng budget 500 ms. Gap statistics chỉ tính trên successful run; IQR là interquartile range của gap trên các run đó.}
+\label{tab:aco-family}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Biến thể & Map family & $N$ & Thành công (\%) & Median gap & IQR gap & Median evals \\
+\midrule
+ACO naive & room & 1,200 & 2.5 & 0.0994 & 0.0706 & 0.0 \\
+ACO naive & maze & 900 & 0.0 & n/a & n/a & 0.0 \\
+ACO-Dijkstra ($\beta=2.5$) & room & 1,200 & 71.3 & 0.2575 & 0.1202 & 11.0 \\
+ACO-Dijkstra ($\beta=2.5$) & maze & 900 & 77.7 & 0.3323 & 0.0556 & 11.0 \\
+ACO-Dijkstra ($\beta=8$) & room & 1,200 & 100.0 & 0.0022 & 0.0036 & 79.0 \\
+ACO-Dijkstra ($\beta=8$) & maze & 900 & 96.7 & 0.0045 & 0.0068 & 32.5 \\
+ACO-Octile ($\beta=8$) & room & 1,200 & 31.9 & 1.6655 & 2.9986 & 0.0 \\
+ACO-Octile ($\beta=8$) & maze & 900 & 3.3 & 6.0974 & 0.7765 & 0.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize ACO naive là pure metaheuristic baseline; các variant Dijkstra và octile là hybrid A$^*$--ACO extension. Dijkstra potential là cost-to-go array theo từng scenario; việc dựng nó bị loại khỏi ACO search timer và tốn khoảng 2 MiB (Bảng~\ref{tab:memory}). Nguồn: \path{results/final/main.csv} và \path{results/final/aco_informed_*.csv}.
+\end{minipage}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{Ablation của online jump cache. Các entry là median trên TEST scenario; $p_{\mathrm{rt}}$ là two-sided Wilcoxon signed-rank test trên paired runtime.}
+\label{tab:jps-cache}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Map family & $n$ & JPS (ms) & JPS + cache (ms) & JPS cells & Cached cells & $p_{\mathrm{rt}}$ \\
+\midrule
+room & 40 & 32.0 & 34.3 & 78,058.0 & 70,390.0 & $7.37\times10^{-6}$ \\
+maze & 30 & 53.5 & 58.0 & 99,205.5 & 98,751.5 & $3.89\times10^{-5}$ \\
+tổng thể & 70 & 39.8 & 43.7 & 84,967.5 & 83,941.5 & $1.55\times10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Cache giảm nhẹ số scanned cell nhưng làm implementation Python chậm hơn khi chạy, nên cấu hình mặc định giữ cache tắt. Nguồn: \path{results/final/jps_vs_astar.csv} (các dòng với \texttt{jps\_cached}).
+\end{minipage}
+\end{table}

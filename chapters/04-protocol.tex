@@ -1,0 +1,209 @@
+\chapter{Giao thức thực nghiệm}
+\label{chap:protocol}
+
+\section{Dữ liệu}
+\label{sec:data}
+
+Các bản đồ lấy từ MovingAI grid benchmark~\cite{movingai}. Cả bảy bản đồ đều
+có kích thước $512\times512$ và dùng định dạng octile. Hai map family được đại
+diện: bốn bản đồ room và ba bản đồ maze. Trees (\texttt{T}) được xem là
+obstacle, giống hệt \texttt{@}. Mỗi bản đồ đóng góp 10 scenario, được lấy mẫu
+từ file scenario gốc bằng một seed xác định, cho tổng cộng 70 scenario đánh giá.
+
+\begin{table}[htbp]
+\centering
+\caption{Các bản đồ benchmark. Cột cuối là số scenario được lấy mẫu dùng trong
+main benchmark.}
+\label{tab:dataset}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Bản đồ & Map family & Blocked (\texttt{@}) & Trees (\texttt{T}) & Scenarios \\
+\midrule
+\texttt{8room\_000.map}  & room & 54{,}913 & 589 & 10 \\
+\texttt{16room\_000.map} & room & 30{,}065 & 225 & 10 \\
+\texttt{32room\_000.map} & room & 15{,}704 & 5{,}769 & 10 \\
+\texttt{64room\_000.map} & room & 8{,}028  & 7{,}938 & 10 \\
+\texttt{maze512-1-0.map} & maze & 131{,}073 & 0 & 10 \\
+\texttt{maze512-8-0.map} & maze & 29{,}213 & 0 & 10 \\
+\texttt{maze512-32-0.map}& maze & 8{,}304 & 0 & 10 \\
+\midrule
+Tổng & & 277{,}300 & 14{,}521 & 70 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Các scenario file là một subsample có seed của file MovingAI đầy
+đủ; seed được suy ra từ hash của tên file. Dữ liệu đầy đủ có thể được khôi
+phục từ bản backup bị ignore được mô tả trong README của dự án. Cột
+\texttt{bucket} không phải là khóa duy nhất; phần cài đặt dùng
+\texttt{(map, start, goal)} hoặc scenario index. Nguồn:
+\texttt{Data/*.map} và \texttt{Data/*.scen} trong repository của dự án.
+\end{minipage}
+\end{table}
+
+Việc chia tuning và reporting được cố định trước khi chạy experiment. File
+TUNE chứa 12 scenario (ba scenario từ mỗi bản đồ room); reporting split là tập
+70 scenario TEST ở trên. Các sweep chỉ chạy trên TUNE, và tham số được chọn
+sau đó mới áp dụng cho TEST. Không có reporting scenario nào được dùng để chọn
+$\beta$, $\alpha$, $\rho$ hoặc số ant.
+
+\section{Thuật toán và tham số}
+\label{sec:parameters}
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu hình thuật toán cho main benchmark. Biến thể informed ACO dùng cùng
+tham số ACO với $\beta=8$ và heuristic dựa trên potential.}
+\label{tab:params}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.17\linewidth}p{0.61\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Thuật toán & Thiết lập & Runs / điều kiện dừng \\
+\midrule
+A$^*$ & octile heuristic, 8-connected, tắt corner cutting, tie-break theo $h$
+nhỏ hơn & 1 run mỗi scenario; dừng tại goal hoặc open list rỗng \\
+Theta$^*$ & Euclidean heuristic, supercover LOS, 8-connected, tắt corner
+cutting & 1 run mỗi scenario; dừng tại goal hoặc open list rỗng \\
+JPS & octile heuristic, pruning rule cho no-corner-cutting, jump cache tắt
+(bật trong ablation) & 1 run mỗi scenario; dừng tại goal hoặc open list rỗng \\
+ACO & $n_{\mathrm{ants}}=30$, $\alpha=1.0$, $\beta=2.5$ mặc định,
+$\rho=0.1$, $Q=100$, $T_{\max}=200$ & 30 seed (0--29) mỗi scenario; dừng
+theo budget 500\,ms hoặc iteration limit \\
+ACO informed & cùng tham số ACO; $\beta=8$ sau tuning; heuristic dùng
+octile hoặc Dijkstra potential & 30 seed mỗi scenario; budget 500\,ms \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Các sweep TUNE dùng 12 scenario room, 10 run mỗi cấu hình và
+budget 300\,ms. Dijkstra potential được dựng một lần mỗi scenario và cache trên
+các seed; quá trình dựng nằm ngoài ACO search timer nhưng được tính trong
+memory probe.
+\end{minipage}
+\end{table}
+
+Pure ACO baseline dùng $\beta=2.5$, giá trị mặc định của phần cài đặt. Các biến
+thể informed được đánh giá với $\beta=2.5$ và $\beta=8$; potential ablation
+dùng Dijkstra cost-to-go table so với octile distance. Dijkstra potential là
+exact cho movement model, nên informed variant là một hybrid mạnh, không phải
+heuristic ACO thông thường. Báo cáo tách hai nhóm ACO này ở mọi nơi.
+
+\section{Metrics}
+\label{sec:metrics}
+
+Gọi $C_A$ là cost mà A$^*$ trả về trên một scenario (reference), và $C_M$ là cost
+mà phương pháp $M$ trả về. Optimality gap là
+\begin{equation}
+  \mathrm{gap}(M)=\frac{C_M-C_A}{C_A}.
+  \label{eq:gap}
+\end{equation}
+A$^*$ và JPS phải có gap $0$ trên mọi scenario; đây cũng là một correctness
+check. Theta$^*$ có thể có gap âm vì any-angle path có thể ngắn hơn optimal grid
+path; giá trị âm là một phát biểu về search space, không phải lỗi. ACO báo cáo
+median và IQR của gap trên các successful run; failed run được tính trong
+success rate nhưng không thể đóng góp gap hữu hạn.
+
+Báo cáo dùng sáu nhóm metric:
+\begin{enumerate}
+  \item \textbf{Cost và gap:} path length theo movement model và gap so với
+        A$^*$.
+  \item \textbf{Runtime:} search-loop time tính bằng mili giây, đo bằng một
+        monotonic performance timer.
+  \item \textbf{Expanded nodes:} các node được pop và expanded cho A$^*$,
+        Theta$^*$ và JPS. ACO không có expanded-node metric và báo ``n/a''.
+  \item \textbf{Evaluations:} các path hoàn chỉnh, hợp lệ được ACO xây dựng.
+        Ant construction fail không được tính.
+  \item \textbf{Success rate:} tỉ lệ run trả về path hoàn chỉnh; budget 500\,ms
+        là stopping condition cho ACO.
+  \item \textbf{Memory:} peak resident set size và phần peak tăng thêm so với
+        một baseline subprocess, tính bằng MiB.
+\end{enumerate}
+
+\section{Phân tích thống kê}
+\label{sec:statistics}
+
+Các thuật toán deterministic được so sánh bằng paired two-sided Wilcoxon
+signed-rank test trên 70 scenario, dùng normal approximation với tie correction
+và continuity correction được cài đặt trong \texttt{metrics.py}. Paired
+difference bằng 0 bị loại bởi test. So sánh cost giữa A$^*$ và Theta$^*$ có 60
+paired difference khác 0 vì 10 scenario có cost bằng nhau. Success indicator
+của các ACO variant được so sánh bằng exact two-sided McNemar test trên paired
+(scenario, seed) outcome. Phân phối gap của successful ACO run được so sánh bằng
+two-sided Mann--Whitney $U$ test; đây là kiểm tra thứ cấp vì điều kiện hóa trên
+success làm thay đổi population.
+
+Median và interquartile range là descriptive statistic chính. Benchmark dùng 30
+seed cho mọi ACO scenario và báo cáo median của run-level quantity, không bao
+giờ báo cáo best run. Dự án báo cáo p-value cho một tập nhỏ các so sánh được chỉ
+định trước và không tuyên bố global significance sau multiple-testing
+correction. Vì sample size lớn với ACO, p-value có thể rất nhỏ ngay cả khi
+practical effect vừa phải; các bảng vì vậy giữ median/IQR và success rate bên
+cạnh test result.
+
+\section{Môi trường và đo lường}
+\label{sec:environment}
+
+\begin{table}[htbp]
+\centering
+\caption{Môi trường thực thi và nguồn gốc các run.}
+\label{tab:environment}
+\small
+\begin{tabular}{@{}p{0.30\linewidth}p{0.64\linewidth}@{}}
+\toprule
+Mục & Giá trị \\
+\midrule
+CPU & AMD Ryzen 7 8745H with Radeon 780M Graphics, 8 logical CPU \\
+Bộ nhớ & 11.7 GB RAM \\
+Hệ điều hành & Linux 6.6.87.2 (WSL2), x86\_64, glibc 2.43 \\
+Python & 3.14.4; chỉ dùng standard library \\
+Main benchmark & 2026-12-20 21:36 UTC; commit 4ed10fc \\
+JPS-focused run & 2026-12-20 22:06 UTC; commit d879db3 \\
+Informed ACO & 2026-12-20 22:46 UTC; commit 38424bc \\
+Octile ablation, density, memory & 2026-12-21 15:17--15:37 UTC; commit 38424bc \\
+Phạm vi timer & search loop; không gồm I/O, validation và preprocessing \\
+Memory probe & subprocess mới cho mỗi run; peak RSS qua \texttt{resource.getrusage} \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Main benchmark và JPS-focused experiment được chạy như hai lần đo
+riêng. Chúng dùng cùng máy và phiên bản Python, nhưng absolute runtime hơi khác;
+median expanded node của chúng khớp chính xác. Các bảng hiển thị runtime ratio
+dùng một run tại một thời điểm, và không có kết luận nào phụ thuộc vào việc so
+sánh absolute runtime giữa hai lần đo.
+\end{minipage}
+\end{table}
+
+Main run dùng một Python process cho mỗi experiment và một thread. Timer loại
+trừ việc load map, validate path và cost-to-go preprocessing của informed ACO.
+Budget 500\,ms của ACO được đo bên trong search loop, nên runtime báo cáo gần
+với budget đó trên các bản đồ lớn. Peak memory được đo trong một subprocess
+riêng cho mỗi thuật toán và bản đồ, với một baseline subprocess giống nhau để
+tính added peak.
+
+\section{Kiểm soát fairness và validity}
+\label{sec:fairness}
+
+Các kiểm soát fairness gồm:
+\begin{itemize}
+  \item cùng bản đồ, cùng cặp start/goal, cùng movement model và cùng quy tắc
+        corner-cutting cho mọi phương pháp;
+  \item một deterministic run mỗi scenario cho A$^*$, Theta$^*$ và JPS, và 30
+        seed độc lập mỗi scenario cho ACO;
+  \item budget ACO cố định 500\,ms trên TEST (300\,ms trên TUNE), với budget
+        được ghi trong result file;
+  \item không tuning trên TEST; informed $\beta=8$ được chọn trên TUNE;
+  \item kiểm tra path độc lập cho mọi run; toàn bộ 2{,}310 main run đều hợp lệ,
+        không có timeout;
+  \item phân biệt rõ pure ACO baseline và informed hybrid extension.
+\end{itemize}
+
+Còn hai caveat được nhắc lại ở Chương~\ref{chap:discussion}. Thứ nhất, runtime
+phụ thuộc vào implementation và ngôn ngữ; báo cáo do đó dùng expanded node và
+scanned cell như các language-independent measure bổ sung. Thứ hai, informed ACO
+có lợi thế preprocessing dưới dạng một exact cost-to-go table. Chất lượng của nó
+có ý nghĩa về hybrid search, nhưng không phải bằng chứng rằng pure metaheuristic
+sánh được với heuristic search.

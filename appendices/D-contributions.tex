@@ -1,0 +1,59 @@
+\chapter{Đóng góp của nhóm và danh mục artifact}
+\label{app:contributions}
+
+Tất cả thành viên đều đóng góp vào các work package chung: infrastructure,
+tuning, statistical analysis, benchmark, figure, báo cáo và reproducibility.
+Bảng~\ref{tab:contributions} tóm tắt ma trận đóng góp; các mảng chuyên môn
+chính được ghi bên dưới.
+
+\begin{table}[htbp]
+\centering
+\caption{Đóng góp chung của tất cả thành viên. Dấu \checkmark{} biểu thị
+thành viên có tham gia vào work package tương ứng.}
+\label{tab:contributions}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Work package & Lê Quang Minh & Nguyễn Hoàng Quốc Tuấn & Trần Minh Triết & Trương Minh Sơn \\
+\midrule
+Infrastructure & \checkmark & \checkmark & \checkmark & \checkmark \\
+Tuning & \checkmark & \checkmark & \checkmark & \checkmark \\
+Statistical analysis & \checkmark & \checkmark & \checkmark & \checkmark \\
+Benchmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+Figure & \checkmark & \checkmark & \checkmark & \checkmark \\
+Báo cáo & \checkmark & \checkmark & \checkmark & \checkmark \\
+Reproducibility & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Mảng chuyên môn chính.}
+Bên cạnh các đóng góp chung ở trên, các thành viên phụ trách những mảng chuyên
+môn sau:
+\begin{itemize}
+  \item Lê Quang Minh: Theta$^*$, LOS và any-angle validation.
+  \item Nguyễn Hoàng Quốc Tuấn: ACO.
+  \item Trần Minh Triết: JPS.
+  \item Trương Minh Sơn: A$^*$.
+\end{itemize}
+
+\section{Danh mục artifact}
+
+\begin{itemize}
+  \item Mã nguồn và README đầy đủ: repository \texttt{Pathfinding}.
+  \item Các file CSV curated dùng cho bảng và figure:
+        \texttt{Pathfinding\_report/data/}.
+  \item Tám figure ở dạng SVG và PDF: \texttt{Pathfinding\_report/figures/}.
+  \item Script sinh bảng: \texttt{Pathfinding\_report/tools/build\_tables.py}.
+  \item Nguồn LaTeX: \texttt{Pathfinding\_report/main.tex} và các thư mục con.
+\end{itemize}
+
+\section{Sử dụng AI hỗ trợ}
+
+Các core algorithm (A$^*$, Theta$^*$, JPS, ACO và informed ACO) do chính các
+thành viên tự implement. AI chỉ được dùng để hỗ trợ ở tất cả các phần còn lại,
+từ viết báo cáo, sinh bảng và figure, đến các phần viết code cho framework
+(benchmark runner, loader, CLI và experiment scripts). Mọi kết quả thực nghiệm
+được tạo bởi phần cài đặt của dự án và các file CSV curated; nhóm tác giả chịu
+trách nhiệm kiểm tra từng con số, cách diễn giải và bản nộp cuối cùng.

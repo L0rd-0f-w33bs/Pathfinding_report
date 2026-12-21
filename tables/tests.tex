@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\caption{Các kiểm định thống kê two-sided cho các so sánh chính. Wilcoxon test được paired theo scenario (hoặc scenario và seed); McNemar test so sánh paired success indicator; Mann--Whitney test so sánh phân phối gap conditional on success.}
+\label{tab:tests}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrll@{}}
+\toprule
+So sánh & Metric & $n$ & Test & $p$-value \\
+\midrule
+A$^*$ so với JPS & \texttt{runtime\_ms} & 70 & Wilcoxon & $3.64\times10^{-13}$ \\
+A$^*$ so với JPS & \texttt{expanded} & 70 & Wilcoxon & $3.64\times10^{-13}$ \\
+A$^*$ so với Theta$^*$ & \texttt{runtime\_ms} & 70 & Wilcoxon & $3.64\times10^{-13}$ \\
+A$^*$ so với Theta$^*$ & \texttt{expanded} & 68 & Wilcoxon & $1.77\times10^{-5}$ \\
+A$^*$ so với Theta$^*$ & \texttt{cost} & 60 & Wilcoxon & $1.67\times10^{-11}$ \\
+JPS so với JPS + cache & \texttt{runtime\_ms} & 70 & Wilcoxon & $1.55\times10^{-9}$ \\
+ACO naive so với ACO-Dijkstra $\beta=8$ & success & 2100 & McNemar & $<10^{-300}$ \\
+ACO-Dijkstra $\beta=2.5$ so với $\beta=8$ & success & 2100 & McNemar & $1.86\times10^{-155}$ \\
+ACO-Dijkstra $\beta=8$ so với Octile $\beta=8$ & success & 2100 & McNemar & $<10^{-300}$ \\
+ACO-Dijkstra $\beta=8$ so với Octile $\beta=8$ & gap$|$success & 2483 & Mann--Whitney & $<10^{-300}$ \\
+ACO-Dijkstra $\beta=2.5$ so với $\beta=8$ & gap$|$success & 3625 & Mann--Whitney & $<10^{-300}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Các gap test condition on success và được báo cáo như kiểm tra thứ cấp; so sánh ACO chính là success-rate test. $p<10^{-300}$ có nghĩa normal approximation hoặc exact tail nằm dưới giới hạn floating-point. Nguồn: \path{results/final/main.csv}, \path{results/final/aco_informed_*.csv} và \path{results/final/jps_vs_astar.csv}.
+\end{minipage}
+\end{table}

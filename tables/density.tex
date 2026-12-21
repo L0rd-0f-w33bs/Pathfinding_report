@@ -1,0 +1,36 @@
+\begin{table}[htbp]
+\centering
+\caption{Scaling tổng hợp theo obstacle density trên lưới 64$\times$64, 30 replicate mỗi density. Mọi run đều thành công. Giá trị là median trên 30 bản đồ ở mỗi density.}
+\label{tab:density}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Density & Thuật toán & Median runtime (ms) & Median expanded & Median gap & Median cost \\
+\midrule
+0.05 & A$^*$ & 0.590 & 75.5 & ref & 41.749 \\
+0.05 & Theta$^*$ & 3.545 & 73.5 & -0.0579 & 39.506 \\
+0.05 & JPS & 0.391 & 23.0 & 0.0000 & 41.749 \\
+\midrule
+0.10 & A$^*$ & 0.617 & 82.0 & ref & 38.849 \\
+0.10 & Theta$^*$ & 3.430 & 133.5 & -0.0516 & 36.693 \\
+0.10 & JPS & 0.435 & 37.0 & 0.0000 & 38.849 \\
+\midrule
+0.20 & A$^*$ & 0.925 & 143.0 & ref & 39.056 \\
+0.20 & Theta$^*$ & 3.015 & 167.0 & -0.0466 & 37.194 \\
+0.20 & JPS & 0.558 & 61.5 & 0.0000 & 39.056 \\
+\midrule
+0.30 & A$^*$ & 1.518 & 298.5 & ref & 41.435 \\
+0.30 & Theta$^*$ & 3.826 & 307.0 & -0.0342 & 39.870 \\
+0.30 & JPS & 0.747 & 115.0 & 0.0000 & 41.435 \\
+\midrule
+0.40 & A$^*$ & 0.351 & 48.0 & ref & 18.950 \\
+0.40 & Theta$^*$ & 0.804 & 51.0 & -0.0277 & 18.252 \\
+0.40 & JPS & 0.174 & 20.0 & 0.0000 & 18.950 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize A$^*$ là reference nên gap của nó không áp dụng. Median A$^*$ path cost giảm từ 41.435 ở density 30\% xuống 18.950 ở density 40\%, điều này giải thích speed-up bề ngoài ở density cao nhất (percolation làm connected component co lại). Nguồn: \path{results/final/density_scaling.csv}.
+\end{minipage}
+\end{table}

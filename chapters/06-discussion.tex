@@ -1,0 +1,192 @@
+\chapter{Thảo luận}
+\label{chap:discussion}
+
+\section{Câu hỏi nghiên cứu nhìn lại}
+\label{sec:discussion-question}
+
+Dự án đặt câu hỏi metaheuristics so sánh như thế nào với heuristic search trên
+một benchmark path planning trên lưới chuẩn. Câu trả lời ngắn từ
+Chương~\ref{chap:results} là: trên benchmark này, các phương pháp heuristic
+search tối ưu không chỉ nhanh hơn; chúng còn cung cấp những bảo đảm mà pure
+metaheuristic không có. A$^*$ và JPS trả về reference optimum trên mọi scenario,
+trong khi JPS mở rộng ít node hơn A$^*$ rất nhiều. Theta$^*$ là trường hợp trung
+gian thú vị: nó đánh đổi grid optimum để lấy any-angle path ngắn hơn, và trả giá
+bằng công việc line-of-sight. ACO, ở dạng pure mặc định, fail trong phần lớn
+trường hợp; informed variant của nó chỉ cạnh tranh được về success và gap khi
+dùng một exact cost-to-go potential, biến nó thành hybrid search method.
+
+Đây là kết luận hữu ích hơn một xếp hạng đơn nhất. Ba phương pháp heuristic
+search giải các bài toán tối ưu khác nhau: A$^*$ và JPS tối ưu trên grid path,
+Theta$^*$ nới lỏng ràng buộc grid-path, còn ACO lấy mẫu các path hoàn chỉnh từ
+một distribution được học. So sánh raw cost của chúng mà không phân biệt điều đó
+sẽ gây hiểu nhầm.
+
+\section{No Free Lunch và map family}
+\label{sec:discussion-nfl}
+
+No Free Lunch theorem không nói mọi thuật toán đều tốt như nhau trên mọi
+instance; nó nói không có thuật toán nào phổ quát tốt nhất trên mọi objective
+function. Benchmark ủng hộ phiên bản thực tế của phát biểu đó. JPS là phương
+pháp mạnh nhất cho exact grid shortest path trên các bản đồ này, nhưng lợi thế
+của nó không đồng đều: trên \texttt{maze512-1-0}, mọi corridor turn đều tạo ra
+jump point và median expansion ratio chỉ là 3.60$\times$, trong khi trên
+\texttt{maze512-32-0} median ratio là 1{,}440.60$\times$. Ngay trong map family
+room, \texttt{8room\_000} có median ratio 9.57$\times$ trong khi
+\texttt{64room\_000} có 708.08$\times$. Cấu trúc liên quan không chỉ là nhãn
+``room'' hay ``maze''; đó là mật độ forced turn và độ dài các obstacle-free ray.
+
+Caveat tương tự áp dụng cho Theta$^*$. Gap âm của nó nói rằng any-angle path
+ngắn hơn grid path trên dataset này, nhưng gap được đo so với grid optimum của
+A$^*$, không phải so với một true any-angle optimum. Theta$^*$ không có global
+any-angle optimality guarantee, và conservative LOS của nó chủ động từ chối một
+số segment ngắn hơn về hình học. Trên một movement model khác---ví dụ nếu cho
+phép corner cutting hoặc dùng một quy ước LOS khác---thứ hạng của Theta$^*$ và
+A$^*$ có thể thay đổi. Quy tắc no-corner-cutting của dự án do đó là một phần của
+so sánh, không phải một thiết lập phụ.
+
+Density experiment thêm một cảnh báo cấu trúc thứ hai: kết quả benchmark có thể
+đảo chiều ở obstacle density khác vì chính instance thay đổi. Ở density 40\%,
+median A$^*$ path cost giảm từ 41.435 xuống 18.950, và mọi median runtime đều
+giảm. Nếu chỉ đọc runtime curve, ta có thể nghĩ density cao giúp các thuật toán;
+cột path cost cho thấy connected component chứa start và goal đã co lại. Đây là
+lý do báo cáo dùng median cùng với path length, expanded node và success rate,
+thay vì một con số headline duy nhất.
+
+\section{Vị trí của hybrid ACO}
+\label{sec:discussion-hybrid}
+
+Pure ACO baseline là đại diện công bằng nhất cho ``metaheuristic only'' trong dự
+án: nó dùng cơ chế pheromone và heuristic nghịch đảo khoảng cách mặc định, không
+có external exact potential. Success rate 1.4\% là một negative result, và phân
+tích ở Mục~\ref{sec:aco} giải thích vì sao: trên lưới $512\times512$, các
+inverse-distance weight gần như phẳng, nên colony hành xử như random walk trước
+khi tìm được path hoàn chỉnh đầu tiên. Một time budget lớn hơn hoặc thiết lập
+tham số khác có thể cải thiện baseline này, nhưng báo cáo không che kết quả mặc
+định phía sau một variant đã tuning.
+
+Informed variant là một phương pháp khác. Nó giữ path sampler và pheromone update
+của ACO, nhưng edge weight có thêm một cost-to-go potential. Với Dijkstra
+potential, success đạt 100\% trên room và 96.7\% trên maze, và median gap giảm
+xuống 0.0022 và 0.0045. Potential là exact cho movement model, nên colony thực
+chất được dẫn bởi cùng loại admissible information mà A$^*$ sử dụng. Chi phí bộ
+nhớ khoảng 2\,MiB, và preprocessing time bị loại khỏi ACO runtime được báo cáo.
+Kết luận thích hợp là một hybrid informed search có thể cạnh tranh về solution
+quality, không phải pure ant colony sánh được với A$^*$. Sự phân biệt này là
+trọng tâm của chủ đề môn học: so sánh phải nêu rõ metaheuristic được cung cấp
+một exact potential hay chỉ heuristic của chính nó.
+
+Có thêm một bài học ở mức implementation. Informed variant chỉ thay hook
+\texttt{\_eta}; phần còn lại của ACO code được dùng chung. Điều đó biến so sánh
+thành một ablation sạch của heuristic information, nhưng cũng có nghĩa kết quả
+phụ thuộc vào chất lượng và chi phí của potential. Trên một bản đồ mà việc tính
+potential đắt so với ACO search, lợi thế hybrid có thể biến mất. Báo cáo trình
+bày cả search timer và peak memory để trade-off này thấy được.
+
+\section{Vì sao JPS chiếm ưu thế trong benchmark này---và khi nào có thể không}
+\label{sec:discussion-jps}
+
+JPS thắng về expanded node và runtime trên mọi scenario trong 70 scenario của
+JPS run. Kết quả này phù hợp với thiết kế của nó: trên uniform grid, nhiều
+expanded node của A$^*$ tương ứng với các thứ tự khác nhau của cùng một tập move,
+và JPS loại bỏ các thứ tự đó trong khi bảo toàn một optimal path. Iterative jump
+routine và path expansion của implementation thêm overhead, nhưng việc giảm heap
+và dictionary operation lớn hơn nhiều trên room rộng và maze rộng.
+
+Lợi thế này không phải một định lý rằng JPS luôn nhanh hơn. Worst case của JPS
+vẫn là $O(|E|\log|V|)$ khi hầu hết cell là jump point; maze rộng một cell gần
+với practical worst case, và median expansion ratio 3.60$\times$ của nó thấp hơn
+nhiều so với 708$\times$ của một room mở. Jump cache không cứu được
+implementation Python; nó giảm scanned cell nhưng thêm dictionary overhead. Một
+implementation biên dịch có thể thay đổi trade-off đó, nên báo cáo đưa ra cả
+runtime phụ thuộc ngôn ngữ và các count expanded node, scanned cell độc lập ngôn
+ngữ.
+
+\section{\texorpdfstring{Theta$^*$: chất lượng path so với LOS cost}{Theta*: chất lượng path so với LOS cost}}
+\label{sec:discussion-theta}
+
+Theta$^*$ là phương pháp duy nhất thay đổi hình học của lời giải. Median gap
+$-4.53\%$ tổng thể có nghĩa trung bình any-angle path ngắn hơn grid path khoảng
+bốn đến năm phần trăm. Nó tìm được path ngắn hơn trong 60/70 scenario và path
+bằng trong 10 scenario còn lại. Đó là một lợi ích chất lượng có thật nếu ứng dụng
+muốn trajectory mượt thay vì cell-to-cell route.
+
+Cái giá cũng có thật. Theta$^*$ có median runtime cao nhất trong ba phương pháp
+deterministic (2{,}561.5\,ms tổng thể trong main run, so với 576.4\,ms của
+A$^*$ và 45.6\,ms của JPS), dù expanded-node count của nó gần với A$^*$. LOS
+predicate là lý do. Quy tắc supercover bảo thủ cũng là một giới hạn, không phải
+tính năng miễn phí: nó có thể từ chối một segment ngắn hơn về hình học chạm
+corner obstacle, như counterexample $3\times3$ cho thấy. Báo cáo vì vậy tránh
+tuyên bố Theta$^*$ là phương pháp ``chính xác nhất''. Nó là một search space
+khác, và kết quả tốt chỉ được đánh giá so với reference và movement model đã cố
+định từ trước.
+
+\section{Giới hạn và threat to validity}
+\label{sec:limitations}
+
+\paragraph{Internal validity.}
+Các kiểm tra nội tại mạnh nhất là test suite 145 test, việc A$^*$ và JPS khớp
+chính xác MovingAI reference optimum trên 70/70 scenario, và independent path
+validator. Toàn bộ 2{,}310 main run hợp lệ và không có timeout. Các kiểm tra này
+làm cho implementation bug khó có thể là lời giải thích cho các khác biệt
+cost/runtime lớn. Rủi ro nội tại còn lại nằm ở provenance của hai deterministic
+runtime run: main experiment và JPS-focused experiment là hai lần thực thi riêng.
+Median expanded node của chúng khớp chính xác, trong khi runtime hơi khác; báo
+cáo tránh các kết luận đòi hỏi so sánh absolute runtime giữa hai run.
+
+\paragraph{Construct validity.}
+Optimality gap được định nghĩa so với A$^*$, không phải so với cột
+\texttt{optimal\_distance}. Điều này đúng để so sánh các phương pháp trên cùng
+movement model, và giúp gap âm của Theta$^*$ có thể diễn giải. Với ACO, việc
+không có expanded-node metric có nghĩa là so sánh expanded node không có ý nghĩa;
+báo cáo dùng success, evaluations và gap thay thế. Runtime metric loại trừ
+preprocessing và I/O, đúng với phạm vi search loop nhưng có nghĩa full
+operational cost của informed ACO lớn hơn runtime báo cáo. Memory probe và phần
+methodology làm chi phí đó thấy được.
+
+\paragraph{External validity.}
+Benchmark dùng bảy bản đồ $512\times512$ và 10 scenario mỗi bản đồ. Lượng này đủ
+để so sánh các thuật toán trên hai map family, nhưng không phải một random sample
+của mọi lưới khả dĩ. Density experiment dùng bản đồ nhỏ hơn $64\times64$ và không
+thay thế được việc scaling lên bản đồ lớn hơn. Kết quả không nên được ngoại suy
+sang weighted grid, môi trường liên tục hoặc bản đồ có cấu trúc obstacle khác mà
+không có experiment mới. Extension 3D UAV/SPSO tùy chọn không được thực hiện, nên
+báo cáo không tuyên bố kết quả cho thiết lập đó.
+
+\paragraph{Statistical validity.}
+Các rank test là paired và two-sided, và success test được paired theo scenario và
+seed. P-value không được hiệu chỉnh cho multiple comparison; báo cáo xem chúng là
+evidence hỗ trợ cùng với median và IQR, không phải global significance claim.
+Sample size của ACO lớn (2{,}100 run mỗi variant), nên p-value rất nhỏ là điều
+kỳ vọng ngay cả với effect vừa phải; các bảng do đó báo cáo effect size và
+success rate bên cạnh test. 30 seed là các draw độc lập, nhưng chúng dùng chung
+map và scenario, nên effective sample size để generalize qua các map nhỏ hơn
+2{,}100.
+
+\paragraph{Reproducibility.}
+Artifact có thể tái lập trên môi trường Python đã ghi, nhưng kết quả gắn với
+interpreter và chi tiết implementation. Một implementation JPS hoặc Theta$^*$
+khác có thể thay đổi constant factor. Báo cáo phân phối các CSV, các figure và
+table-building script, và Phụ lục~\ref{app:repro} liệt kê các lệnh cần để tái tạo
+experiment. Bảng môi trường ghi commit của các run để người đọc phân biệt main,
+JPS và informed-ACO execution.
+
+\section{Khuyến nghị thực tế}
+\label{sec:recommendations}
+
+Với exact grid shortest path, JPS là phương pháp mạnh nhất trong benchmark này, và
+A$^*$ là fallback tự nhiên khi bản đồ có nhiều forced turn hoặc khi implementation
+không hỗ trợ jump-point machinery. Với any-angle path mượt, Theta$^*$ tạo ra các
+route ngắn hơn, nhưng ứng dụng phải chấp nhận LOS overhead và conservative-corner
+semantics. Với ACO, variant nghịch đảo khoảng cách mặc định không được khuyến
+nghị ở budget 500\,ms trên bản đồ kích thước này. Nếu có cost-to-go potential,
+informed variant là một hybrid hợp lý: nó đạt gap gần tối ưu với success cao, đổi
+lại preprocessing và một mảng 2\,MiB. Nếu mục tiêu là nghiên cứu pure
+metaheuristics, baseline phù hợp là naive variant, và failure của nó nên được báo
+cáo thay vì bị thay bằng hybrid.
+
+Cuối cùng, lựa chọn metric cũng quan trọng như lựa chọn thuật toán. Một so sánh
+chỉ dựa vào runtime sẽ làm implementation Python trông như thuộc tính của thuật
+toán; một so sánh chỉ dựa vào expanded node sẽ làm ACO không thể so sánh; một so
+sánh chỉ dựa vào cost sẽ che đi chi phí thời gian và bộ nhớ. Sự kết hợp cost, gap,
+runtime, expanded/evaluations, success rate và peak memory trong báo cáo nhằm làm
+các khác biệt đó trở nên rõ ràng.

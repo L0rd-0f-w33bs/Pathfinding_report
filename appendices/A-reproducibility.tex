@@ -1,0 +1,99 @@
+\chapter{Tái lập}
+\label{app:repro}
+
+Tất cả lệnh dưới đây được chạy từ thư mục gốc của repository
+\texttt{Pathfinding}, trừ khi có ghi chú khác. Phần cài đặt chỉ dùng Python
+standard library; việc cài đặt package là tùy chọn. Thư mục báo cáo nằm cạnh
+\texttt{Pathfinding/}.
+
+\section{Kiểm chứng và tests}
+
+\begin{lstlisting}[language=bash]
+python3 tasks.py verify
+python3 tasks.py test
+\end{lstlisting}
+
+Trên máy tạo báo cáo, test suite báo \texttt{Ran 145 tests} trong 78.334\,s và kết
+thúc với \texttt{OK}. Data verification kiểm tra bảy bản đồ, 70 scenario, tính
+walkable của endpoint và warning về \texttt{bucket} bị trùng. Main benchmark được
+sinh với movement model ở Mục~\ref{sec:problem}: 8-connected, không corner
+cutting.
+
+\section{Main benchmark và ablation}
+
+\begin{lstlisting}[language=bash]
+PYTHONPATH=src python3 -m pathfinding.cli bench \
+  --algo astar thetastar jps aco --runs 30 --time-budget-ms 500 \
+  --group-by family --out results/main.csv
+
+PYTHONPATH=src python3 scripts/aco_experiments.py main \
+  --algos aco-informed-dijkstra --runs 30 --budget-ms 500 --beta 8 \
+  --split test --out results/aco/dijkstra_beta8/main.csv
+
+PYTHONPATH=src python3 scripts/aco_experiments.py main \
+  --algos aco-informed-octile --runs 30 --budget-ms 500 --beta 8 \
+  --split test --out results/aco/octile_beta8/main.csv
+
+PYTHONPATH=src python3 scripts/jps_experiments.py
+PYTHONPATH=src python3 scripts/density_scaling.py \
+  --width 64 --height 64 --densities 0.05 0.1 0.2 0.3 0.4 \
+  --replicates 30 --seed 0 --out-dir results/density
+PYTHONPATH=src python3 scripts/memory_probe.py \
+  --algos astar thetastar jps aco aco-informed-dijkstra aco-informed-octile \
+  --out-dir results/memory
+\end{lstlisting}
+
+Tài liệu CLI trong README của dự án ghi rằng \texttt{tasks.py} không expose tùy
+chọn ACO time-budget; lệnh module trực tiếp ở trên do đó được dùng cho full run.
+Các TUNE sweep có driver riêng trong \texttt{scripts/aco\_experiments.py sweep}
+và dùng \texttt{Data/tune\_data/sample.scen}. Các báo cáo ACO trong main
+benchmark và informed result là các file CSV khác nhau vì chúng là hai phương
+pháp khác nhau, không phải vì khác split.
+
+\section{Hình và bảng báo cáo}
+
+Chạy lệnh đầu tiên từ thư mục \texttt{Pathfinding/}; hai lệnh sau từ thư mục
+\texttt{Pathfinding\_report/}.
+
+\begin{lstlisting}[language=bash]
+python3 scripts/make_figures.py
+python3 -c "import cairosvg, pathlib; \
+  [cairosvg.svg2pdf(url=str(p), write_to=str(pathlib.Path('figures/pdf') / (p.stem + '.pdf'))) \
+   for p in pathlib.Path('figures').glob('*.svg')]"
+python3 tools/build_tables.py
+\end{lstlisting}
+
+Script sinh bảng import các cài đặt Wilcoxon và Mann--Whitney từ cây
+\texttt{Pathfinding/src} bên cạnh. Báo cáo dùng phiên bản Python 3.14.4, giống
+phiên bản của benchmark run. CairoSVG chỉ được dùng để chuyển figure SVG sang
+PDF cho LaTeX; các SVG nguồn được giữ nguyên trong thư mục báo cáo.
+
+\section{Nguồn gốc dữ liệu và figure}
+
+Các file trong \texttt{Pathfinding\_report/data/} là bản sao byte-identical của
+các file curated trong \texttt{Pathfinding/results/final/}. Tám file SVG trong
+\texttt{Pathfinding\_report/figures/} là bản sao byte-identical của
+\texttt{Pathfinding/docs/figures/}. Các bản PDF trong \texttt{figures/pdf/} được
+sinh từ các SVG đó. Bảng môi trường của báo cáo
+(Bảng~\ref{tab:environment}) ghi timestamp và commit từ các file \texttt{env.json}
+đi kèm các run. Main run và JPS-focused run là hai lần thực thi riêng; median
+expanded node của chúng khớp chính xác và runtime hơi khác, nên báo cáo không dùng
+absolute runtime comparison giữa hai run.
+
+\section{Bố cục artifact}
+
+\begin{verbatim}
+Pathfinding_report/
+  main.tex
+  references.bib
+  config/            preamble, cover và thông tin nhóm
+  chapters/          Chương 1-7, tóm tắt và danh mục viết tắt
+  appendices/        tái lập, kết quả bổ sung, đối chiếu yêu cầu,
+                     và đóng góp
+  tables/            các bảng LaTeX được sinh
+  figures/           8 SVG nguồn + index.html
+  figures/pdf/       bản PDF vector dùng bởi LaTeX
+  data/              CSV curated copy từ results/final
+  tools/build_tables.py
+  main.pdf           báo cáo đã compile
+\end{verbatim}

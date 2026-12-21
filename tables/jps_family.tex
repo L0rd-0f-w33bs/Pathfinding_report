@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{JPS so với A$^*$ trên 70 scenario TEST. Median được hiển thị cho expanded node và runtime; expansion ratio và speedup là median của per-scenario ratio (A$^*/$JPS). Hai cột cuối báo cáo two-sided Wilcoxon signed-rank test trên paired scenario.}
+\label{tab:jps-family}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Family & $n$ & A$^*$ exp. & JPS exp. & Ratio & A$^*$ ms & JPS ms & Speedup & $p_{\mathrm{exp}}$ & $p_{\mathrm{rt}}$ \\
+\midrule
+room & 40 & 36,722.0 & 301.5 & 92.11 & 494.5 & 32.0 & 13.73 & $3.71\times10^{-8}$ & $3.71\times10^{-8}$ \\
+maze & 30 & 92,428.5 & 1,010.0 & 109.44 & 920.9 & 53.5 & 23.71 & $1.83\times10^{-6}$ & $1.83\times10^{-6}$ \\
+tổng thể & 70 & 51,902.5 & 514.5 & 109.44 & 604.3 & 39.8 & 16.63 & $3.64\times10^{-13}$ & $3.64\times10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Toàn bộ 70/70 cặp đều hợp lệ và có cùng path cost. Ratio là paired median, nên chúng không nhất thiết bằng ratio của hai median được hiển thị. Nguồn: \path{results/final/jps_vs_astar.csv}.
+\end{minipage}
+\end{table}

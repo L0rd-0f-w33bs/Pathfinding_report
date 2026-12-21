@@ -1,0 +1,122 @@
+% ---------------------------------------------------------------------------
+% Packages and global settings (Vietnamese report, English technical terms)
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.6cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.08}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+\definecolor{linkblue}{RGB}{20,70,130}
+\definecolor{codegray}{RGB}{245,247,250}
+\definecolor{codecomment}{RGB}{95,110,120}
+\definecolor{codekeyword}{RGB}{30,80,150}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={Tìm đường trên lưới ở quy mô lớn: So sánh A*, Theta*, JPS và Ant Colony Optimization},
+  pdfsubject={Giải thuật Nâng cao, Chủ đề 4: Metaheuristics vs. Heuristic Search},
+  pdfkeywords={tìm đường, A-star, Theta-star, JPS, Ant Colony Optimization}
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist[itemize]{nosep,leftmargin=*}
+\setlist[enumerate]{nosep,leftmargin=*}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\emergencystretch=2em
+
+% Theorem-like environments
+\theoremstyle{plain}
+\newtheorem{proposition}{Mệnh đề}[chapter]
+\newtheorem{lemma}[proposition]{Bổ đề}
+\newtheorem{theorem}[proposition]{Định lý}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Định nghĩa}
+\newtheorem{remark}[proposition]{Nhận xét}
+
+% Algorithms
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\algorithmicrequire}{\textbf{Đầu vào:}}
+\renewcommand{\algorithmicensure}{\textbf{Đầu ra:}}
+
+% Listings for reproducibility commands
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  backgroundcolor=\color{codegray},
+  showstringspaces=false,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment},
+  stringstyle=\color{codekeyword},
+  xleftmargin=2pt,
+  xrightmargin=2pt
+}
+
+% Page style
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ---------------------------------------------------------------------------
+% Vietnamese localization
+% ---------------------------------------------------------------------------
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\proofname}{Chứng minh}
+
+\crefname{chapter}{chương}{chương}
+\crefname{section}{mục}{mục}
+\crefname{subsection}{mục}{mục}
+\crefname{appendix}{phụ lục}{phụ lục}
+\crefname{figure}{hình}{hình}
+\crefname{table}{bảng}{bảng}
+\crefname{algorithm}{thuật toán}{thuật toán}
+\crefname{equation}{công thức}{công thức}
+\crefname{proposition}{mệnh đề}{mệnh đề}
+\crefname{theorem}{định lý}{định lý}
+\crefname{lemma}{bổ đề}{bổ đề}
+\crefname{definition}{định nghĩa}{định nghĩa}
+\crefname{remark}{nhận xét}{nhận xét}

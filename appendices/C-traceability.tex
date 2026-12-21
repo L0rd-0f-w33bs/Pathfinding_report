@@ -1,0 +1,56 @@
+\chapter{Đối chiếu yêu cầu}
+\label{app:traceability}
+
+Phụ lục này ánh xạ các yêu cầu của môn học và các mục riêng của chủ đề tới các
+mục trong báo cáo. Bảng cũng có thể dùng như checklist cho người review.
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu yêu cầu với mục báo cáo.}
+\label{tab:traceability}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.47\linewidth}p{0.43\linewidth}@{}}
+\toprule
+Yêu cầu & Nơi xử lý \\
+\midrule
+Formal problem definition và độ khó & \Cref{sec:problem}, \Cref{sec:difficulty} \\
+Correctness: complete, optimal, bounded & \Cref{sec:astar}--\Cref{sec:aco}; \Cref{sec:results-main} \\
+Độ phức tạp: thời gian, bộ nhớ, cấu trúc dữ liệu & \Cref{sec:astar}--\Cref{sec:aco}; \Cref{tab:theory-summary} \\
+Empirical verification với log-log scaling & \Cref{sec:results-jps}, \Cref{sec:results-density}; Hình~\ref{fig:jps-scaling} và~\ref{fig:density} \\
+Ablation & \Cref{sec:results-aco}, \Cref{sec:results-jps}, \Cref{sec:results-ablation} \\
+Optimality gap & \Cref{sec:metrics}, \Cref{sec:results-main}, \Cref{sec:results-aco} \\
+A$^*$, Theta$^*$, ít nhất một metaheuristic & \Cref{chap:background}, \Cref{chap:method} \\
+Ít nhất hai map family & \Cref{sec:data}; \Cref{tab:dataset} \\
+ACO ít nhất 30 run mỗi scenario & \Cref{sec:parameters}; \Cref{tab:aco-family} \\
+Path length, gap so với A$^*$, runtime, expanded/evaluations & \Cref{sec:metrics}; \Cref{sec:results-main}--\Cref{sec:results-jps} \\
+Admissibility và consistency; mỗi node expanded tối đa một lần & \Cref{sec:astar}; Mệnh đề~\ref{prop:admissible} và~\ref{prop:consistent} \\
+Counterexample cụ thể cho Theta$^*$ / conservative LOS & \Cref{sec:theta}; Hình~\ref{fig:theta} \\
+Độ phức tạp mỗi vòng của metaheuristic & \Cref{sec:aco} \\
+Ý nghĩa của ACO convergence & \Cref{sec:aco}, \Cref{sec:results-aco}; Hình~\ref{fig:aco-conv} \\
+No Free Lunch & \Cref{sec:aco}, \Cref{sec:discussion-nfl} \\
+So sánh phản biện với A$^*$, Theta$^*$, JPS & \Cref{sec:results-main}, \Cref{sec:results-jps}, \Cref{chap:discussion} \\
+Extension: hybrid informed ACO & \Cref{sec:aco}, \Cref{sec:results-aco}; \Cref{sec:results-ablation} \\
+Tái lập và source artifact & \Cref{sec:artifact}; \Cref{app:repro} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Trọng số rubric}
+
+Báo cáo phân bổ độ dài theo rubric của môn học: algorithm analysis (20\%) nhận
+toàn bộ chương lý thuyết và phần thảo luận ablation chi tiết; experiments (25\%)
+nhận main benchmark, ACO tuning và convergence, JPS scaling, density study, memory
+probe và statistical test; implementation và reproducibility (10\%) được bao bởi
+phần architecture, contract, testing và artifact appendix; overview (10\%) nằm ở
+phần introduction. Presentation video (25\%) là deliverable riêng và không nằm
+trong PDF này.
+
+\section{Các tuyên bố không đưa ra}
+
+Báo cáo không tuyên bố JPS tối ưu trên weighted grid hoặc lưới không đồng nhất,
+không tuyên bố Theta$^*$ tối ưu toàn cục trong any-angle space, không tuyên bố
+ACO có optimality guarantee, và không tuyên bố kết quả informed ACO là kết quả
+pure metaheuristic. Báo cáo cũng không tuyên bố extension 3D UAV/SPSO đã được
+triển khai; extension đó chỉ được liệt kê như future work. Các non-claim này được
+nêu để kết luận thực nghiệm không bị đọc rộng hơn bằng chứng.

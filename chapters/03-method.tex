@@ -1,0 +1,149 @@
+\chapter{Phương pháp và cài đặt}
+\label{chap:method}
+
+\section{Kiến trúc}
+\label{sec:architecture}
+
+Phần cài đặt tách input/validation, algorithm logic, measurement và experiment
+script. Search code chỉ phụ thuộc vào lưới, movement model và heuristic; nó
+không đọc file và không đo I/O. Cách tách này giữ cho runtime measurement tập
+trung vào search loop và cho phép benchmark runner xử lý mọi thuật toán qua cùng
+một interface.
+
+\begin{table}[htbp]
+\centering
+\caption{Các thành phần của repository và trách nhiệm tương ứng.}
+\label{tab:modules}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{0.17\linewidth}L{0.28\linewidth}L{0.45\linewidth}@{}}
+\toprule
+Thành phần & Module & Trách nhiệm \\
+\midrule
+Grid và scenario & \texttt{grid.py}, \texttt{scenario.py},
+  \texttt{movement.py} & parse và validate \texttt{.map}/\texttt{.scen};
+  sinh 8-neighbour hợp lệ; movement cost \\
+Heuristic & \texttt{heuristics.py} & octile, Euclidean, Manhattan và zero
+  heuristic \\
+Line of sight & \texttt{los.py} & supercover LOS; Bresenham ablation \\
+Metrics & \texttt{metrics.py} & optimality gap, success rate, median/IQR,
+  rank test, CSV record \\
+Runner và CLI & \texttt{benchmark.py}, \texttt{cli.py} & chạy thuật toán,
+  validate path, ghi CSV, tóm tắt kết quả \\
+Algorithm contract & \texttt{base.py} & \texttt{SearchResult}, timer,
+  interface chung, dựng lại path \\
+Heuristic search & \texttt{astar.py}, \texttt{theta\_star.py},
+  \texttt{jps.py} & implementation của A$^*$, Theta$^*$ và JPS \\
+Metaheuristics & \texttt{aco.py}, \texttt{aco\_informed.py} & pure ACO và
+  informed extension \\
+Experiments & \texttt{scripts/} & JPS, ACO, density, memory và sinh figure \\
+Verification & \texttt{tests/} & 145 unit và property test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Public API được chủ động giữ nhỏ. Caller load một grid và một scenario, khởi tạo
+một thuật toán, rồi gọi \texttt{solve(grid, start, goal)}. \texttt{SearchResult}
+trả về chứa success, cost, path, expanded node, evaluation, runtime và các field
+riêng của từng thuật toán. Benchmark runner kiểm tra lại mọi path được trả về
+bằng một independent checker trước khi ghi một dòng vào CSV.
+
+\section{Shared contract và legal-path validation}
+\label{sec:contract}
+
+Mọi thuật toán tuân theo cùng một contract:
+\begin{itemize}
+  \item \texttt{solve} trả về \texttt{success=False} thay vì ném exception khi
+        không có path; endpoint không hợp lệ được báo thành error.
+  \item Path chỉ được trả về khi mọi điểm đều free và mọi bước đều hợp lệ theo
+        movement model no-corner-cutting. Path của ACO được kiểm tra thêm tính
+        đơn giản và tính đầy đủ từ start đến goal.
+  \item \texttt{expanded} đếm các node pop thực sự được expanded;
+        \texttt{generated} đếm các successor được sinh. ACO báo
+        \texttt{expanded = None} (``n/a'') vì node expansion không phải đại
+        lượng có ý nghĩa với ACO; \texttt{evaluations} chỉ đếm các lời giải
+        hoàn chỉnh, hợp lệ.
+  \item \texttt{runtime\_ms} chỉ bao gồm search loop. Input loading, path
+        reconstruction ngoài timer, validation và dựng Dijkstra potential không
+        được tính.
+  \item Với stochastic run, runner gọi \texttt{for\_run(seed)} để mỗi seed nhận
+        một algorithm instance mới, được seed độc lập, thay vì lặp lại cùng một
+        seed.
+  \item \texttt{allow\_corner\_cutting} chỉ tồn tại cho ablation; mọi kết quả
+        báo cáo đều dùng mặc định \texttt{False}.
+\end{itemize}
+
+\section{Quyết định cài đặt theo từng thuật toán}
+\label{sec:implementation}
+
+\paragraph{A$^*$.}
+Open list lưu tuple \texttt{(f, h, node)} và dùng lazy deletion. Closed set và
+$g$-table ngăn các entry cũ bị expand. Tie-break theo $h$ nhỏ hơn thu hẹp vùng
+được khám phá mà không làm thay đổi optimality. Octile heuristic và neighbour
+generator dùng chung quy ước no-corner-cutting.
+
+\paragraph{Theta$^*$.}
+LOS predicate dùng supercover cell set ở Mục~\ref{sec:theta}. Heuristic luôn là
+Euclidean, và constructor chủ động không nhận heuristic override. Path
+reconstruction đi theo any-angle parent link, không chỉ grid step; result
+validator kiểm tra LOS và obstacle contact cho từng segment. Quy tắc corner bảo
+thủ là thiết yếu đối với correctness contract; Bresenham LOS chỉ được giữ lại
+cho ablation.
+
+\paragraph{JPS.}
+Phần cài đặt tính trước pruning rule cho tám hướng và dùng routine
+\texttt{\_jump} lặp. Khi tìm thấy goal, chuỗi jump point được triển khai thành
+các cell step đơn vị để kết quả vẫn thỏa cell-level path contract. Jump cache
+tùy chọn ánh xạ \texttt{(node, direction)} sang kết quả jump. Cache đúng về
+mặt thuật toán, nhưng benchmark ở Mục~\ref{sec:results-jps} cho thấy overhead
+của dictionary và tuple lớn hơn scan cost mà nó tiết kiệm trong Python.
+
+\paragraph{ACO.}
+Pheromone được lưu trên directed edge vì giá trị khi rời một cell phụ thuộc vào
+hướng đi. Bảng pheromone là thưa: edge chưa từng được cập nhật ngầm giữ
+$\tau_0=1$. Bay hơi là lazy; một global decay factor được cập nhật một lần mỗi
+vòng, nên chi phí tỉ lệ với touched edge thay vì toàn bộ grid edge. Best-so-far
+path nhận deposit. Step limit của mỗi ant là một map-scale bound
+$\min(|V|,\,4(W+H)+64)$, đủ lớn để không cắt ngắn path hợp lệ trong mê cung và
+đủ nhỏ để ngăn lang thang vô hạn. Informed variant chỉ override hook
+\texttt{\_eta}; potential được cache theo (grid, goal, corner-cutting) và được
+dựng một lần cho mỗi scenario.
+
+\section{Kiểm chứng và testing}
+\label{sec:testing}
+
+Test suite gồm 145 test, tất cả đều active theo mặc định. Nó bao gồm parsing và
+validation, corner-cutting behavior, LOS corner case, path contract, heuristic
+property, rank test và optimality check. Hai kiểm tra mạnh nhất là:
+\begin{itemize}
+  \item A$^*$ khớp \texttt{optimal\_distance} của MovingAI trên toàn bộ 70
+        scenario, với absolute difference bằng 0.
+  \item JPS khớp cùng reference đó trên toàn bộ 70 scenario, với absolute
+        difference bằng 0, và path trả về được kiểm tra độc lập là hợp lệ.
+\end{itemize}
+Trong main benchmark, toàn bộ 2{,}310 run có \texttt{valid=1}; không có
+timeout. Trong JPS experiment, toàn bộ 210 dòng (A$^*$, JPS và JPS có cache) đều
+hợp lệ. Trong density experiment, toàn bộ 450 run (5 density $\times$ 30
+replicate $\times$ 3 thuật toán) đều thành công và hợp lệ. Các kiểm tra này là cơ
+sở để xem các tóm tắt cost và expanded node là đo lường trên thuật toán đúng,
+không phải trên thuật toán bị bug.
+
+Dự án chỉ dùng Python standard library. Lệnh test và lệnh data validation được
+liệt kê ở Phụ lục~\ref{app:repro}. CI workflow chạy data verification và test
+suite trên Python 3.10 và 3.12; các measurement trong báo cáo được tạo trên
+Python 3.14.4.
+
+\section{Tái lập và bố cục artifact}
+\label{sec:artifact}
+
+\begin{sloppypar}
+Các experiment được điều khiển bằng các script thay vì thao tác thủ công:
+\texttt{jps\_experiments.py}, \texttt{aco\_experiments.py},
+\texttt{density\_scaling.py} và \texttt{memory\_probe.py} ghi CSV;
+\texttt{make\_figures.py} đọc các file curated trong \texttt{results/final/} và
+sinh tám figure SVG. Thư mục báo cáo chứa bản sao các CSV đó trong
+\texttt{data/}, các figure ở cả dạng SVG và PDF, và một script dựng lại mọi
+bảng trong báo cáo từ các CSV. Vì vậy, báo cáo có thể được kiểm tra mà không cần
+chạy lại toàn bộ benchmark, và toàn bộ benchmark có thể được chạy lại với các
+lệnh ở Phụ lục~\ref{app:repro}.
+\end{sloppypar}

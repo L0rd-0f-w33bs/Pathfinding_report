@@ -1,0 +1,33 @@
+\begin{table}[htbp]
+\centering
+\caption{Các hyperparameter sweep trên TUNE split (12 scenario room, 10 run mỗi cấu hình, budget 300 ms). Trừ khi được thay đổi trong sweep được đặt tên, tham số là $\alpha=1.0$, $\beta=2.5$, $\rho=0.1$ và $n_{\mathrm{ants}}=30$.}
+\label{tab:aco-sweep}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Sweep & Cấu hình & Thành công (\%) & Median gap & IQR gap & Median evals \\
+\midrule
+\multirow{3}{*}{$\alpha$} & \texttt{alpha=0.5} & 78.3 & 0.2559 & 0.1539 & 8.0 \\
+ & \texttt{alpha=1} & 78.3 & 0.2195 & 0.1921 & 10.0 \\
+ & \texttt{alpha=2} & 78.3 & 0.1782 & 0.2478 & 12.0 \\
+\midrule
+\multirow{4}{*}{$\beta$} & \texttt{beta=1} & 31.7 & 0.8471 & 0.6134 & 0.0 \\
+ & \texttt{beta=2.5} & 78.3 & 0.2216 & 0.1968 & 9.0 \\
+ & \texttt{beta=5} & 100.0 & 0.0275 & 0.0416 & 58.0 \\
+ & \texttt{beta=8} & 100.0 & 0.0005 & 0.0035 & 62.0 \\
+\midrule
+\multirow{3}{*}{$\rho$} & \texttt{rho=0.05} & 78.3 & 0.2292 & 0.1909 & 9.0 \\
+ & \texttt{rho=0.1} & 78.3 & 0.2195 & 0.2008 & 10.0 \\
+ & \texttt{rho=0.3} & 78.3 & 0.1799 & 0.2327 & 12.0 \\
+\midrule
+\multirow{3}{*}{$n_{\mathrm{ants}}$} & \texttt{n\_ants=10} & 78.3 & 0.1384 & 0.2390 & 14.0 \\
+ & \texttt{n\_ants=30} & 78.3 & 0.2225 & 0.1892 & 9.0 \\
+ & \texttt{n\_ants=50} & 78.3 & 0.2535 & 0.1680 & 8.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Các file sweep chạy trên TUNE, không phải TEST. $\beta$ là tham số duy nhất mà thay đổi của nó tạo ra thay đổi lớn về success rate; $\beta=8$ được chọn cho cấu hình informed chính. Nguồn: \path{results/final/aco_sweep_*.csv}.
+\end{minipage}
+\end{table}

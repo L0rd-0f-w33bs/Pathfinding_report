@@ -1,0 +1,347 @@
+\chapter{Kết quả}
+\label{chap:results}
+
+Các kết quả được tổ chức theo câu hỏi mà chúng trả lời: ba phương pháp heuristic
+search hành xử thế nào trên benchmark chính, ACO hành xử ra sao và biến thể
+informed có giúp ích hay không, JPS và A$^*$ scaling thế nào theo độ dài path,
+obstacle density ảnh hưởng đến các thuật toán deterministic ra sao, và các đo
+lường memory và ablation cho thấy điều gì. Trừ khi có ghi chú khác, các số liệu
+là median và reference của gap là A$^*$ trên cùng scenario.
+
+\section{Benchmark chính}
+\label{sec:results-main}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pdf/main_runtime_expanded.pdf}
+  \caption[Median runtime và expanded node theo map family]{Median runtime và
+  median expanded node của A$^*$, Theta$^*$ và JPS theo map family, trên thang
+  log. ACO không được trình bày trong figure này; kết quả của nó ở
+  Mục~\ref{sec:results-aco}. Nguồn: \texttt{results/final/main.csv}.}
+  \label{fig:main}
+\end{figure}
+
+\input{tables/main_family}
+
+A$^*$, Theta$^*$ và JPS đều thành công trên mọi test scenario. A$^*$ và JPS có
+optimality gap đúng bằng $0$ trên toàn bộ 70 scenario, khớp với reference
+\texttt{optimal\_distance} của MovingAI scenario file. Theta$^*$ có median gap
+âm: $-4.70\%$ trên room map và $-3.47\%$ trên maze map, tổng thể là $-4.53\%$.
+Gap âm là hệ quả kỳ vọng của việc cho phép any-angle segment; nó không có nghĩa
+Theta$^*$ làm tốt hơn trên cùng một search space. Theta$^*$ trả path ngắn hơn
+trong 60/70 scenario và cùng cost trong 10 scenario còn lại; nó không bao giờ
+trả path dài hơn trong benchmark này.
+
+Runtime kể một câu chuyện khác. Trong main run, median runtime của Theta$^*$ là
+2{,}325.8\,ms trên room map so với 525.0\,ms của A$^*$, và 5{,}330.7\,ms trên
+maze map so với 969.6\,ms. Mức chậm khoảng 4.4--5.5$\times$ là cái giá của LOS
+predicate (và của hướng dẫn Euclidean so với octile), không phải do khác biệt
+lớn về số expanded node: median expanded count của Theta$^*$ gần với A$^*$
+(37{,}014 so với 36{,}722 trên room; 92{,}375.5 so với 92{,}428.5 trên maze).
+Paired Wilcoxon test xác nhận cả runtime difference và cost difference
+(Mục~\ref{sec:results-stats}).
+
+JPS là phương pháp nhanh nhất trong ba phương pháp trên cả hai map family. Trong
+main run, nó giảm median runtime từ 525.0 xuống 31.6\,ms trên room map
+(16.6$\times$) và từ 969.6 xuống 49.8\,ms trên maze map (19.5$\times$), đồng
+thời giảm expanded node từ 36{,}722 xuống 301.5 (room) và từ 92{,}428.5 xuống
+1{,}010 (maze). Các ratio này là descriptive ratio của median trong cùng một
+run; paired per-scenario analysis nằm ở Mục~\ref{sec:results-jps}.
+
+Pure ACO kém xa về success. Naive variant giải 30/1{,}200 room run (2.5\%) và
+không giải được maze run nào trong 900 run; gap chỉ được báo cáo cho 30
+successful room run, và median runtime gần bằng budget 500\,ms. Lý do là
+heuristic scale đã thảo luận ở Mục~\ref{sec:aco}, không phải path-legality
+failure: các path trả về hợp lệ, nhưng colony hiếm khi hoàn thành path trên kích
+thước lưới này. Informed variant được đánh giá riêng ở
+Mục~\ref{sec:results-aco}.
+
+\section{ACO: naive baseline, informed variant, tuning và hội tụ}
+\label{sec:results-aco}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pdf/aco_quality.pdf}
+  \caption[ACO variants: success rate và median gap]{ACO variants theo map
+  family: success rate và median optimality gap (thang log). Gap của naive chỉ
+  dùng các successful run; cột maze của naive không có successful run nào.
+  Nguồn: \texttt{main.csv} và ba file \texttt{aco\_informed\_*.csv} trong
+  \texttt{results/final/}.}
+  \label{fig:aco-quality}
+\end{figure}
+
+\input{tables/aco_family}
+
+Kết quả pure ACO là dòng nhỏ trong \Cref{tab:aco-family}: 1.4\% success tổng
+thể (30/2{,}100) và 0\% trên maze. Median evaluation count bằng 0 vì phần lớn
+run không tạo ra path hoàn chỉnh nào. Failure do đó không phải là trả path hơi
+suboptimal; đó là một quá trình search không thể tìm được goal state một cách
+tin cậy trước khi budget hết.
+
+Các informed variant thay đổi bức tranh chỉ khi potential đủ mạnh. Với octile
+potential ở $\beta=8$, success là 31.9\% trên room và 3.3\% trên maze, và median
+gap trên successful run là 1.6655 (166.6\%) trên room và 6.0974 trên maze. Với
+Dijkstra cost-to-go potential, success tăng lên 100\% trên room và 96.7\% trên
+maze; median gap là 0.0022 và 0.0045, và success tổng thể là 2{,}070/2{,}100
+(98.6\%). Run fail duy nhất là \texttt{maze512-1-0} scenario 9, nơi cả 30 run
+đều fail. Dijkstra potential là exact cho movement model, nên colony được dẫn
+bởi một cost-to-go mạnh, admissible; đây là hybrid A$^*$--ACO extension, không
+phải pure ant colony.
+
+Khác biệt giữa hai potential cũng thể hiện trong evaluation count. Dijkstra
+variant đạt median 79 path hoàn chỉnh mỗi room run và 32.5 mỗi maze run; octile
+variant có median 0 path hoàn chỉnh. Một potential mạnh giảm số ant fail trước
+khi tìm được goal, trong khi metric \emph{evaluations} chỉ đếm các path hoàn
+chỉnh, hợp lệ.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pdf/aco_beta_sweep.pdf}
+  \caption[Beta sweep trên TUNE]{$\beta$ sweep trên TUNE split cho ACO-Dijkstra:
+  success rate và median optimality gap (thang log) khi $\beta$ thay đổi từ 1
+  đến 8. Nguồn: \texttt{results/final/aco\_sweep\_beta.csv}.}
+  \label{fig:aco-beta}
+\end{figure}
+
+\input{tables/aco_sweep}
+
+Bảng tuning cho thấy $\beta$ là tham số chi phối. Trên TUNE, $\beta=1$ cho
+31.7\% success và median gap 0.8471; $\beta=2.5$ cho 78.3\% và 0.2216;
+$\beta=5$ đạt 100\% success và 0.0275; còn $\beta=8$ đạt 100\% success và
+0.0005. Thay đổi $\alpha$ giữa 0.5 và 2, $\rho$ giữa 0.05 và 0.3, hoặc
+$n_{\mathrm{ants}}$ giữa 10 và 50 giữ success ở 78.3\% trong sweep tương ứng;
+gap thay đổi ít hệ thống hơn. Các sweep khá nhỏ (120 run mỗi cấu hình) và được
+dùng cho chọn tham số, không phải cho final significance claim. Giá trị
+$\beta=8$ được chọn sau đó áp dụng cho TEST, nơi Dijkstra variant đạt 98.6\%
+success như báo cáo ở trên.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pdf/aco_convergence.pdf}
+  \caption[Hội tụ ACO trên một scenario]{Hội tụ ACO trên
+  \texttt{16room\_000}, scenario 0. Đường cong là median best-so-far cost của
+  informed Dijkstra variant trên 10 seed; band là interquartile range, và đường
+  đứt là A$^*$ optimum. Naive variant không tìm được path hoàn chỉnh nào trong
+  10 run nên không có đường cong. Nguồn:
+  \texttt{results/final/aco\_curves\_16room\_000\_0.csv}.}
+  \label{fig:aco-conv}
+\end{figure}
+
+Hình hội tụ là một minh họa cho một scenario duy nhất. Informed Dijkstra
+variant thành công trong cả 10 run với median final gap 1.78\%, và một seed đạt
+A$^*$ optimum; naive variant là 0/10. Mỗi informed run hoàn thành khoảng 13--14
+vòng trước khi budget 500\,ms hết, trong khi naive run hoàn thành khoảng 18--22
+vòng vì các failed construction của nó rẻ hơn. Đây chính là lý do phải diễn
+giải ``convergence'' như best-so-far behavior trong một fixed budget, không phải
+bằng chứng ACO đã tìm thấy global optimum. Độ rộng của band và các trace ngắn
+cho thấy rõ so sánh bị giới hạn bởi budget.
+
+\section{JPS scaling và ablation jump cache}
+\label{sec:results-jps}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pdf/jps_scaling.pdf}
+  \caption[JPS scaling theo optimal path cost]{Runtime và expanded node của
+  A$^*$ và JPS theo optimal path cost $L^*$ trên thang log-log. Mỗi điểm là một
+  trong 70 test scenario. Nguồn: \texttt{results/final/jps\_vs\_astar.csv}.}
+  \label{fig:jps-scaling}
+\end{figure}
+
+\input{tables/jps_family}
+
+JPS-focused run dùng cùng tập map/scenario và cùng máy với main run, nhưng là
+một lần thực thi riêng (Mục~\ref{sec:environment}). Trong run này, JPS có median
+runtime 39.8\,ms so với 604.3\,ms của A$^*$, và median expanded count 514.5 so
+với 51{,}902.5. Median của per-scenario ratio là 109.44 cho expanded node và
+16.63 cho runtime, tính tổng thể. JPS nhanh hơn và expand ít node hơn trên mọi
+scenario trong 70 scenario; paired Wilcoxon p-value là
+$3.64\times10^{-13}$ cho cả hai metric. Pattern theo map family mạnh hơn trên
+maze (median speedup 23.71) so với room (13.73), nhưng room map chứa cả obstacle
+nhỏ dày đặc nhất và vùng mở rộng nhất, nên median của family che đi một độ phân
+tán lớn.
+
+Bảng per-map ở Phụ lục~\ref{app:additional} cho thấy điều đó. Mức giảm median
+expanded node lớn nhất nằm ở \texttt{64room\_000} (708.08$\times$) và
+\texttt{maze512-32-0} (1{,}440.60$\times$); mức nhỏ nhất là
+\texttt{maze512-1-0} (3.60$\times$), nơi mọi turn tạo ra jump point và corridor
+rộng một cell. Worst-case runtime ratio trên bản đồ đó cũng là nhỏ nhất: A$^*$
+mất khoảng 3.19$\times$ lâu hơn JPS theo median. Scenario cực trị là
+\texttt{maze512-32-0}, scenario 6 ($L^*=1452.71$), nơi A$^*$ expand 203{,}498
+node và JPS expand 126 (1{,}615.06$\times$). JPS có lợi thế lớn hơn khi bản đồ
+có các tia mở dài; nó ít lợi thế trong một maze dày đặc, nhiều turn.
+
+Một ordinary least-squares fit của log runtime và log expanded node theo log
+$L^*$ cho slope mô tả là 1.28 và 1.31 cho A$^*$, và 1.15 và 1.40 cho JPS, với
+$R^2$ từ 0.36 đến 0.63. Các fit này không phải chứng minh asymptotic complexity
+vì $L^*$ không phải kích thước của search space và map geometry thay đổi; chúng
+cho thấy runtime tăng nhanh hơn tuyến tính theo path length trên benchmark này.
+Các điểm JPS nằm dưới các điểm A$^*$ ở cả hai panel trên toàn bộ miền. Bảng
+grouped-bucket ở Phụ lục~\ref{app:additional} cho thấy cùng pattern: median
+expansion ratio là 31.23 cho path ngắn, 149.95 cho path trung bình, và 108.99
+cho path dài; median speedup tương ứng là 5.74, 16.52 và 21.66. Ratio không đơn
+điệu là lời nhắc khác rằng map structure, không chỉ path length, chi phối lợi
+ích.
+
+\input{tables/jps_cache}
+
+Cache ablation phản trực giác và hữu ích. Bật jump cache giảm median scanned cell
+từ 84{,}967.5 xuống 83{,}941.5 tổng thể, và trên room map từ 78{,}058 xuống
+70{,}390 (giảm khoảng 9.8\%). Dù vậy, median runtime tăng từ 39.8 lên 43.7\,ms
+tổng thể, và paired Wilcoxon test cho $p=1.55\times10^{-9}$ nghiêng về variant
+không cache. Trong Python, một single-query search hiếm khi lặp lại cùng một
+\texttt{(node, direction)} jump, nên tuple key, dictionary lookup và allocation
+tốn nhiều hơn scan ký tự thẳng mà chúng thay thế. Phần cài đặt vì vậy giữ cache
+tắt theo mặc định. Đây là ví dụ cụ thể cho thấy thuật toán nhanh nhất theo lý
+thuyết không phải lúc nào cũng nhanh nhất trong implementation.
+
+\section{Scaling theo obstacle density}
+\label{sec:results-density}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pdf/density_scaling.pdf}
+  \caption[Scaling theo obstacle density]{Median runtime và median expanded node
+  của A$^*$, Theta$^*$ và JPS theo target obstacle density trên lưới
+  $64\times64$ (30 bản đồ mỗi density, mọi run thành công). Nguồn:
+  \texttt{results/final/density\_scaling.csv}.}
+  \label{fig:density}
+\end{figure}
+
+Experiment density tổng hợp dùng lưới $64\times64$ với target density 5\%, 10\%,
+20\%, 30\% và 40\%. Ở mỗi density, 30 bản đồ được sinh và mỗi thuật toán chạy
+trên cùng cặp start/goal. Từ 5\% đến 30\%, cost của search tăng với cả ba phương
+pháp: median expanded count tăng từ 75.5 lên 298.5 cho A$^*$, từ 73.5 lên 307
+cho Theta$^*$, và từ 23 lên 115 cho JPS. Median runtime tăng từ 0.590 lên
+1.518\,ms cho A$^*$, từ 3.545 lên 3.826\,ms cho Theta$^*$, và từ 0.391 lên
+0.747\,ms cho JPS. JPS vẫn là search nhanh nhất và gọn nhất ở mọi dòng density
+(bảng đầy đủ ở Phụ lục~\ref{app:additional}).
+
+Điểm 40\% không phải là sự tiếp nối của xu hướng đó. Mọi thuật toán đều nhanh
+hơn và expand ít node hơn ở đó, nhưng median path cost của A$^*$ giảm từ 41.435
+ở 30\% xuống 18.950 ở 40\%. Đây là percolation effect: gần percolation threshold,
+lưới phân mảnh thành các connected component nhỏ hơn, nên chính component chứa
+start--goal nhỏ hơn và median path ngắn hơn nhiều. Mức speed-up bề ngoài do đó
+không phải bằng chứng các thuật toán trở nên nhanh hơn; đó là bằng chứng
+benchmark instance trở nên dễ hơn. Vì lý do này, một log-log slope tính trên cả
+năm density point không phải scaling exponent đáng tin cậy. Slope 5--30\% cho
+median runtime là 0.511 ($R^2=0.84$) cho A$^*$, 0.002 ($R^2=0.00$) cho Theta$^*$,
+và 0.350 ($R^2=0.92$) cho JPS; nếu gồm cả 40\% thì slope của A$^*$ đổi thành
+0.060 và của JPS thành $-0.110$. Runtime của Theta$^*$ bị chi phối bởi LOS cost
+ở các path length nhỏ này, nên runtime của nó không theo đường expanded node.
+Nếu regress runtime trên A$^*$ path cost qua 150 run mỗi thuật toán thay vì trên
+density, runtime $R^2$ tăng lên 0.81--0.91, nhấn mạnh rằng path length là biến
+giải thích còn thiếu. Điều này khớp với caveat được ghi trong phân tích density
+của dự án: density cần được diễn giải cùng với path length kết quả, không tách
+rời.
+
+ACO bị loại khỏi density experiment vì runtime của nó bị ghim vào time budget và
+nó không có expanded-node metric; so sánh runtime của nó với các phương pháp
+deterministic sẽ đo budget, không phải thuật toán.
+
+\section{Peak memory}
+\label{sec:results-memory}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pdf/peak_memory.pdf}
+  \caption[Peak memory theo thuật toán]{Peak RSS và added peak memory theo thuật
+  toán, median trên bảy bản đồ MovingAI. Nguồn:
+  \texttt{results/final/memory\_probe.csv}.}
+  \label{fig:memory}
+\end{figure}
+
+\input{tables/memory}
+
+Baseline interpreter cộng với map chiếm khoảng 19.2\,MiB. A$^*$ và Theta$^*$
+thêm khoảng 0.2\,MiB; JPS gần như không thêm gì đo được. Informed Dijkstra
+variant thêm 2.0\,MiB, đúng bằng kích thước kỳ vọng của mảng
+$512\times512$ gồm 8-byte double: $512^2\times8=2{,}097{,}152$ byte, tức
+2\,MiB. Octile potential chỉ thêm khoảng 0.1\,MiB vì nó không lưu toàn bộ
+cost-to-go array. Khác biệt dưới 0.2\,MiB nằm trong dải measurement noise. Kết
+quả là một trade-off rõ ràng: exact potential mua được success và gap quality
+với một chi phí memory nhỏ nhưng có thật.
+
+\section{Tổng hợp ablation}
+\label{sec:results-ablation}
+
+Bốn ablation được báo cáo trực tiếp: $\beta$ sweep, lựa chọn potential (octile
+so với Dijkstra), quy tắc LOS (supercover so với Bresenham), và jump cache. Mỗi
+ablation trả lời một câu hỏi thiết kế khác nhau.
+
+\paragraph{Heuristic information trong ACO.}
+Naive ACO baseline cho thấy heuristic nghịch đảo khoảng cách quá phẳng ở scale
+này: success là 1.4\% tổng thể, không có successful maze run. Informed Dijkstra
+variant ở $\beta=8$ thay success thành 98.6\% và median gap thành 0.24\%. Octile
+potential tốt hơn naive baseline nhưng kém xa Dijkstra (19.7\% success tổng thể,
+median gap 1.9565 với caveat rằng median này tính trên successful run). Bài học
+thiết kế là hành vi của ACO trên lưới lớn bị chi phối bởi scale của heuristic,
+không chỉ bởi ant population.
+
+\paragraph{Quy tắc LOS.}
+Counterexample $3\times3$ ở Hình~\ref{fig:theta} cũng là một ablation:
+supercover LOS trả cost 2.0, trong khi Bresenham variant chấp nhận shortcut
+$\sqrt{2}$ đi qua corner obstacle. Shortcut không hợp lệ theo movement model của
+dự án, nên kết quả Bresenham là một chẩn đoán hữu ích về số corner mà quy tắc bảo
+thủ loại bỏ, nhưng không thể được báo cáo như path hợp lệ. Main benchmark dùng
+supercover ở mọi nơi.
+
+\paragraph{Jump cache.}
+Trade-off của cache được định lượng ở Bảng~\ref{tab:jps-cache}. Nó giảm scanned
+cell trên room map khoảng 9.8\% nhưng làm tăng runtime; statistical test trên
+paired runtime nghiêng về variant không cache. Mặc định do đó là implementation
+không cache.
+
+\paragraph{Corner cutting.}
+Cờ corner-cutting chỉ được giữ lại cho ablation. Nó không bao giờ được bật trong
+một kết quả báo cáo. Lý do không chỉ là lựa chọn phong cách: thay đổi nó làm đổi
+cost của mọi diagonal move cắt góc và làm lệch reference optimum mà MovingAI
+scenario dùng. Việc A$^*$ và JPS khớp reference optimum 70/70 dưới quy tắc chặt
+là validation rằng kết quả báo cáo dùng đúng benchmark dự định.
+
+\section{Kiểm định thống kê}
+\label{sec:results-stats}
+
+\input{tables/tests}
+
+Các test tổng hợp ở Bảng~\ref{tab:tests} ủng hộ các khẳng định chính. Với các
+thuật toán deterministic, A$^*$ và JPS khác nhau về runtime và expanded node với
+$p=3.64\times10^{-13}$; A$^*$ và Theta$^*$ khác nhau về runtime với cùng
+p-value và về expanded node với $p=1.77\times10^{-5}$. Khác biệt cost của
+Theta$^*$ có ý nghĩa trên 60 scenario có difference khác 0
+($p=1.67\times10^{-11}$); 10 scenario cost bằng nhau bị loại bởi Wilcoxon test.
+So sánh jump cache có $p=1.55\times10^{-9}$ nghiêng về variant không cache. Với
+success của ACO, các McNemar test nằm rất xa conventional threshold: naive so
+với Dijkstra $\beta=8$ có $p<10^{-300}$, Dijkstra $\beta=2.5$ so với $\beta=8$
+có $p=1.86\times10^{-155}$, và Dijkstra $\beta=8$ so với octile $\beta=8$ có
+$p<10^{-300}$. Các gap comparison conditional on success cũng nghiêng về Dijkstra
+potential, nhưng đó là test thứ cấp vì sample bị giới hạn ở successful run.
+
+Hai lưu ý được áp dụng. Thứ nhất, p-value nhỏ trên 2{,}100 ACO run cần được đọc
+cùng effect size: Dijkstra variant tốt hơn octile variant với khoảng cách lớn cả
+về success lẫn gap, nên test không chỉ là artifact của sample size. Thứ hai, các
+test runtime và expanded của thuật toán deterministic dùng cùng 70 scenario như
+các bảng mô tả; tập scenario là cố định và không được lấy mẫu từ toàn bộ MovingAI
+map, nên inference là về 70 scenario này, không phải tuyên bố phổ quát cho mọi
+lưới.
+
+\section{Tóm tắt các kết quả thực nghiệm}
+\label{sec:results-summary}
+
+\begin{itemize}
+  \item A$^*$ và JPS trả về reference optimum trên toàn bộ 70 scenario; JPS
+        expand 514.5 node so với 51{,}902.5 của A$^*$ (median) và nhanh hơn
+        trên mọi scenario.
+  \item Theta$^*$ trả path ngắn hơn trong 60/70 scenario (median gap $-4.53\%$
+        tổng thể), nhưng có runtime cao hơn, LOS cost cao hơn và không có
+        global optimality guarantee.
+  \item Pure ACO với heuristic mặc định không cạnh tranh được trên benchmark
+        này (1.4\% success); informed Dijkstra variant ở $\beta=8$ là cấu hình
+        ACO duy nhất có chất lượng báo cáo được (98.6\% success, median gap
+        0.24\%) và tốn khoảng 2\,MiB potential memory.
+  \item Lợi thế của JPS phụ thuộc map geometry: lớn hơn trên room mở và maze
+        rộng, nhỏ nhất trong maze rộng một cell. Jump cache giảm scanned cell
+        nhưng làm chậm implementation Python.
+  \item Density scaling phải được diễn giải cùng path length: điểm density
+        40\% là percolation artifact, không phải cải thiện hiệu năng.
+\end{itemize}

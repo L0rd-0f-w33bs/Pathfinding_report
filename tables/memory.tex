@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Peak memory của từng thuật toán, đo trong một subprocess mới mỗi run và lấy median trên bảy bản đồ MovingAI (scenario index 0).}
+\label{tab:memory}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Thuật toán & Peak RSS (MiB) & Added peak (MiB) & Median runtime (ms) \\
+\midrule
+A$^*$ & 19.4 & 0.2 & 14.2 \\
+Theta$^*$ & 19.4 & 0.2 & 54.0 \\
+JPS & 19.2 & 0.0 & 3.6 \\
+ACO naive & 19.2 & 0.0 & 500.3 \\
+ACO-Dijkstra ($\beta=8$) & 21.1 & 2.0 & 500.7 \\
+ACO-Octile ($\beta=8$) & 19.2 & 0.1 & 502.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Baseline interpreter cộng với map khoảng 19.2 MiB. Informed Dijkstra variant thêm khoảng 2 MiB cho bảng cost-to-go \texttt{array('d')} (512$\times$512$\times$8 byte). Khác biệt dưới 0.2 MiB nằm trong measurement noise. Nguồn: \path{results/final/memory_probe.csv}.
+\end{minipage}
+\end{table}

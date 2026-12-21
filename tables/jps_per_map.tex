@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\caption{Kết quả JPS so với A$^*$ theo từng bản đồ (median trên 10 scenario của mỗi bản đồ).}
+\label{tab:jps-map}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Bản đồ & Family & A$^*$ exp. & JPS exp. & Ratio & A$^*$ ms & JPS ms & Speedup \\
+\midrule
+\texttt{8room\_000} & room & 61,812.0 & 6,384.0 & 9.57 & 757.4 & 112.7 & 6.28 \\
+\texttt{16room\_000} & room & 33,595.0 & 885.0 & 37.12 & 465.7 & 34.1 & 12.97 \\
+\texttt{32room\_000} & room & 46,525.5 & 301.5 & 158.75 & 672.7 & 31.5 & 19.81 \\
+\texttt{64room\_000} & room & 33,476.0 & 45.5 & 708.08 & 438.7 & 18.1 & 21.86 \\
+\texttt{maze512-1-0} & maze & 19,160.0 & 5,310.0 & 3.60 & 111.8 & 35.0 & 3.19 \\
+\texttt{maze512-8-0} & maze & 157,609.5 & 1,444.5 & 109.44 & 1,837.8 & 74.5 & 24.36 \\
+\texttt{maze512-32-0} & maze & 130,960.0 & 83.5 & 1440.60 & 1,630.9 & 41.5 & 34.07 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Ratio là median của per-scenario A$^*$/JPS ratio. Toàn bộ 70 scenario có optimality gap bằng 0 cho cả A$^*$ và JPS. Nguồn: \path{results/final/jps_vs_astar.csv}.
+\end{minipage}
+\end{table}

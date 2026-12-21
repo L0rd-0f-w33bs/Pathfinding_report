@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{JPS so với A$^*$ nhóm theo optimal path cost $L^*$ trên TEST set.}
+\label{tab:jps-buckets}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Độ dài $L^*$ & $n$ & A$^*$ exp. & JPS exp. & Ratio & A$^*$ ms & JPS ms & Speedup \\
+\midrule
+Ngắn ($<200$) & 5 & 1,093.0 & 22.0 & 31.23 & 9.7 & 1.5 & 5.74 \\
+Trung bình ($200$--$600$) & 25 & 25,901.0 & 179.0 & 149.95 & 345.6 & 19.8 & 16.52 \\
+Dài ($\geq 600$) & 40 & 101,451.0 & 1,684.5 & 108.99 & 1,236.7 & 72.0 & 21.66 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize Các cột ratio là median của per-scenario A$^*$/JPS ratio. Kích thước bucket là 5, 25 và 40 scenario. Nguồn: \path{results/final/jps_vs_astar.csv}.
+\end{minipage}
+\end{table}

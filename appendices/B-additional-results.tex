@@ -1,0 +1,60 @@
+\chapter{Kết quả bổ sung}
+\label{app:additional}
+
+Phụ lục này chứa các bảng JPS theo bản đồ và theo nhóm path length, bảng density
+scaling đầy đủ, và độ phủ của test suite.
+
+\section{Kết quả JPS theo bản đồ}
+
+\input{tables/jps_per_map}
+
+\input{tables/jps_buckets}
+
+Median theo bản đồ cho thấy sự phụ thuộc map geometry của JPS rõ hơn các aggregate
+theo map family. Maze rộng một cell (\texttt{maze512-1-0}) có expansion ratio nhỏ
+nhất và speedup nhỏ nhất; các bản đồ maze rộng và room mở có ratio lớn hơn nhiều.
+Cùng dữ liệu xuất hiện ở Hình~\ref{fig:jps-scaling}, nơi mỗi điểm là một scenario
+chứ không phải median của bản đồ.
+
+\section{Density scaling}
+
+\input{tables/density}
+
+Bảng density đầy đủ nằm ở \Cref{tab:density}. Điểm 40\% được đưa vào để làm rõ
+percolation effect; vùng 5--30\% là vùng mà lập luận về tính đơn điệu theo density
+có ý nghĩa. Cột gap của A$^*$ được ghi ``ref'' vì A$^*$ là reference cho gap.
+
+\section{Độ phủ của test suite}
+
+Suite gồm 145 test. Các nhóm chính được tóm tắt dưới đây; tên test và assertion
+chính xác nằm trong \texttt{Pathfinding/tests/}.
+
+\begin{table}[htbp]
+\centering
+\caption{Độ phủ của test suite theo file. Suite chạy theo mặc định và bao gồm các
+kiểm tra optimality trên 70 scenario MovingAI.}
+\label{tab:tests-suite}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{0.32\linewidth}L{0.62\linewidth}@{}}
+\toprule
+File test & Nội dung kiểm tra \\
+\midrule
+\texttt{test\_grid.py} & parsing, walkability, tree là obstacle, corner-cutting toggle, bản đồ thật \\
+\texttt{test\_scenario.py} & parse 9 cột, key/index, duplicate, 10 scenario/file, endpoint free \\
+\texttt{test\_movement.py} & chi phí orthogonal/diagonal, heuristic octile/Euclidean/Manhattan \\
+\texttt{test\_los.py} & supercover cell, corner obstacle, Bresenham ablation, line of sight \\
+\texttt{test\_algorithms.py} & registry, tham số, path reconstruction, contract của A*/Theta*/JPS/ACO \\
+\texttt{test\_astar\_properties.py} & admissibility/consistency, optimality so với Dijkstra, 70/70 MovingAI optimum \\
+\texttt{test\_jps.py} & pruning, forced neighbour, jump rule, optimality so với Dijkstra/A*, 70/70 optimum \\
+\texttt{test\_aco.py} & path contract, seed, budget, informed variant, goal không thể đến \\
+\texttt{test\_harness.py} & run/seed, CSV, validation, timeout, summary \\
+\texttt{test\_metrics.py} & gap, success, median/IQR, CSV export, expanded ``n/a'' của ACO \\
+\texttt{test\_stats.py} & Wilcoxon signed-rank, Mann--Whitney U \\
+\texttt{test\_validation.py} & grid-path và any-angle validation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Suite báo \texttt{Ran 145 tests} và \texttt{OK} trên máy tạo báo cáo. Các kiểm tra
+70 scenario mất khoảng một phút; full run mất 78.334\,s.

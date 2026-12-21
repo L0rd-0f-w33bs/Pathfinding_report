@@ -1,0 +1,62 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:conclusion}
+
+Báo cáo này so sánh heuristic search và một metaheuristic trên cùng một benchmark
+lưới 8-connected với movement model no-corner-cutting. A$^*$ với octile heuristic
+và JPS trả về reference optimal cost trên toàn bộ 70 scenario. Trong JPS-focused
+run, JPS giảm median expanded count từ 51{,}902.5 xuống 514.5 và nhanh hơn trên
+mọi scenario, với median per-scenario speedup 16.63. Theta$^*$ trả về any-angle
+path ngắn hơn trong 60/70 scenario (median gap $-4.53\%$ tổng thể), nhưng bị giới
+hạn bởi line-of-sight check và không có global optimality guarantee. Ví dụ
+$3\times3$ với conservative LOS làm rõ vì sao tuyên bố chất lượng của nó phụ thuộc
+vào định nghĩa một any-angle segment hợp lệ; đó không phải bug, mà là ranh giới
+giữa hai movement model.
+
+Pure ACO với heuristic nghịch đảo khoảng cách mặc định chỉ giải được 30/2{,}100
+run. Failure của nó được giải thích bởi scale của heuristic trên lưới
+$512\times512$, nơi khác biệt giữa các weight candidate lân cận rất nhỏ trước khi
+path hoàn chỉnh đầu tiên được tìm thấy. Informed variant với Dijkstra cost-to-go
+potential và $\beta=8$ giải được 98.6\% run với median gap 0.24\%; nó trả khoảng
+2\,MiB bộ nhớ cho potential và loại preprocessing time khỏi search timer. Đây là
+một extension có ý nghĩa, nhưng là hybrid method, không phải bằng chứng pure ant
+colony sánh được với heuristic search.
+
+Density experiment thêm một cảnh báo phương pháp luận: speed-up bề ngoài ở
+obstacle density 40\% là do percolation làm connected component co lại, không phải
+do thuật toán nhanh hơn. Cùng với khác biệt lợi thế của JPS theo map family, điều
+này ủng hộ kết luận được phát biểu theo map family và theo metric, phù hợp với No
+Free Lunch theorem.
+
+\section{Hướng phát triển}
+\label{sec:future-work}
+
+Một số mở rộng sẽ làm kết luận mạnh hơn:
+\begin{itemize}
+  \item \textbf{Thêm metaheuristic.} Một GA hoặc PSO baseline sẽ kiểm tra liệu
+        failure của pure ACO có đặc thù cho heuristic của nó hay không. Extension
+        SPSO/3D UAV tùy chọn trên DEM terrain~\cite{phung2021spso} chưa được thực
+        hiện; đó là bước tiếp theo tự nhiên cho phần bonus của chủ đề.
+  \item \textbf{Benchmark lớn hơn và đa dạng hơn.} Thêm scenario mỗi bản đồ, thêm
+        map family, weighted grid và bản đồ lớn hơn sẽ kiểm tra external
+        validity. 70 scenario hiện tại đủ cho một so sánh rõ ràng nhưng chưa đủ
+        cho một tuyên bố phổ quát.
+  \item \textbf{Ngôn ngữ và implementation.} Một implementation biên dịch của JPS
+        và Theta$^*$ sẽ cho thấy bao nhiêu phần runtime gap đến từ overhead
+        Python. Kết quả jump cache là lời nhắc rằng constant factor có thể làm
+        thay đổi design decision.
+  \item \textbf{Exact any-angle search.} Visibility-graph hoặc các phương pháp
+        exact any-angle khác có thể cung cấp reference thật cho Theta$^*$ và
+        định lượng chi phí của conservative LOS.
+  \item \textbf{Heuristic và budget tốt hơn cho ACO.} Budget lớn hơn, nhiều ant
+        hơn, và potential được học hoặc phân cấp có thể cải thiện informed
+        variant. Phân tích failure trong báo cáo cho thấy heuristic scale là thứ
+        cần sửa trước tiên.
+  \item \textbf{Thêm ablation.} Một corner-cutting ablation có hệ thống, một
+        heuristic ablation cho A$^*$, và so sánh supercover với Bresenham LOS
+        trên bản đồ thật sẽ làm design space rõ ràng hơn.
+\end{itemize}
+
+Artifact chính có thể tái lập từ các CSV curated và các lệnh ở
+Phụ lục~\ref{app:repro}. Kết luận trung tâm của báo cáo không phải là có một
+phương pháp thắng ở mọi nơi, mà là mỗi nhóm phương pháp có một bảo đảm và chi phí
+khác nhau, và một so sánh công bằng phải báo cáo cả hai.
