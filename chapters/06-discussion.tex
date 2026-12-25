@@ -4,22 +4,25 @@
 \section{Câu hỏi nghiên cứu nhìn lại}
 \label{sec:discussion-question}
 
-Dự án đặt câu hỏi metaheuristics so sánh như thế nào với heuristic search trên
-một benchmark path planning trên lưới chuẩn. Câu trả lời ngắn từ
-Chương~\ref{chap:results} là: trên benchmark này, các phương pháp heuristic
-search tối ưu không chỉ nhanh hơn; chúng còn cung cấp những bảo đảm mà pure
-metaheuristic không có. A$^*$ và JPS trả về reference optimum trên mọi scenario,
-trong khi JPS mở rộng ít node hơn A$^*$ rất nhiều. Theta$^*$ là trường hợp trung
-gian thú vị: nó đánh đổi grid optimum để lấy any-angle path ngắn hơn, và trả giá
-bằng công việc line-of-sight. ACO, ở dạng pure mặc định, fail trong phần lớn
-trường hợp; informed variant của nó chỉ cạnh tranh được về success và gap khi
-dùng một exact cost-to-go potential, biến nó thành hybrid search method.
+Dự án đặt ra câu hỏi: metaheuristics thể hiện như thế nào khi đặt cạnh
+heuristic search trên một bộ benchmark path planning trên lưới tiêu chuẩn? Câu
+trả lời rút ra từ Chương~\ref{chap:results} là: trên bộ dữ liệu này, các
+phương pháp heuristic search tối ưu không chỉ chạy nhanh hơn mà còn cung cấp
+những bảo đảm lý thuyết mà pure metaheuristic không có. A$^*$ và JPS đều đạt
+đúng reference optimum trên cả 70 scenario, trong đó JPS mở rộng ít node hơn
+rất nhiều so với A$^*$. Theta$^*$ nằm ở vị trí trung gian thú vị: thuật toán
+đánh đổi tính tối ưu trên lưới để đổi lấy any-angle path ngắn hơn, bù lại phải
+gánh chi phí line-of-sight khá lớn. Ngược lại, ACO ở cấu hình pure mặc định
+thất bại trong phần lớn trường hợp; biến thể informed chỉ thực sự cạnh tranh
+khi được cung cấp exact cost-to-go potential, tức là đã chuyển sang mô hình
+hybrid search.
 
-Đây là kết luận hữu ích hơn một xếp hạng đơn nhất. Ba phương pháp heuristic
-search giải các bài toán tối ưu khác nhau: A$^*$ và JPS tối ưu trên grid path,
-Theta$^*$ nới lỏng ràng buộc grid-path, còn ACO lấy mẫu các path hoàn chỉnh từ
-một distribution được học. So sánh raw cost của chúng mà không phân biệt điều đó
-sẽ gây hiểu nhầm.
+Cách diễn giải này hữu ích hơn nhiều so với một bảng xếp hạng đơn giản. Ba
+thuật toán heuristic search thực chất đang giải các bài toán tối ưu khác nhau:
+A$^*$ và JPS tối ưu trong không gian grid path, Theta$^*$ nới lỏng ràng buộc
+lưới để đi theo mọi góc, còn ACO lấy mẫu các path hoàn chỉnh từ một phân phối
+xác suất được cập nhật dần. Nếu chỉ so sánh trực tiếp chi phí thô mà bỏ qua sự
+khác biệt đó, kết luận sẽ dễ dẫn tới hiểu nhầm.
 
 \section{No Free Lunch và map family}
 \label{sec:discussion-nfl}
@@ -55,32 +58,35 @@ thay vì một con số headline duy nhất.
 \section{Vị trí của hybrid ACO}
 \label{sec:discussion-hybrid}
 
-Pure ACO baseline là đại diện công bằng nhất cho ``metaheuristic only'' trong dự
-án: nó dùng cơ chế pheromone và heuristic nghịch đảo khoảng cách mặc định, không
-có external exact potential. Success rate 1.4\% là một negative result, và phân
-tích ở Mục~\ref{sec:aco} giải thích vì sao: trên lưới $512\times512$, các
-inverse-distance weight gần như phẳng, nên colony hành xử như random walk trước
-khi tìm được path hoàn chỉnh đầu tiên. Một time budget lớn hơn hoặc thiết lập
-tham số khác có thể cải thiện baseline này, nhưng báo cáo không che kết quả mặc
-định phía sau một variant đã tuning.
+Pure ACO baseline là đại diện công bằng nhất cho hướng tiếp cận thuần
+metaheuristic trong dự án, vì nó chỉ dựa vào cơ chế pheromone cùng heuristic
+nghịch đảo khoảng cách mặc định mà không có bất kỳ exact potential nào từ bên
+ngoài. Tỉ lệ thành công 1.4\% là một kết quả âm đáng chú ý, và phân tích ở
+Mục~\ref{sec:aco} đã chỉ rõ nguyên nhân: trên lưới $512\times512$, trọng số
+nghịch đảo khoảng cách gần như phẳng khiến đàn kiến di chuyển tương tự random
+walk trước khi tìm được lời giải đầu tiên. Dù tăng time budget hoặc tinh chỉnh
+tham số có thể cải thiện phần nào, báo cáo vẫn giữ nguyên kết quả mặc định
+thay vì che giấu sau một biến thể đã tuning.
 
-Informed variant là một phương pháp khác. Nó giữ path sampler và pheromone update
-của ACO, nhưng edge weight có thêm một cost-to-go potential. Với Dijkstra
-potential, success đạt 100\% trên room và 96.7\% trên maze, và median gap giảm
-xuống 0.0022 và 0.0045. Potential là exact cho movement model, nên colony thực
-chất được dẫn bởi cùng loại admissible information mà A$^*$ sử dụng. Chi phí bộ
-nhớ khoảng 2\,MiB, và preprocessing time bị loại khỏi ACO runtime được báo cáo.
-Kết luận thích hợp là một hybrid informed search có thể cạnh tranh về solution
-quality, không phải pure ant colony sánh được với A$^*$. Sự phân biệt này là
-trọng tâm của chủ đề môn học: so sánh phải nêu rõ metaheuristic được cung cấp
-một exact potential hay chỉ heuristic của chính nó.
+Trong khi đó, biến thể informed lại mang bản chất khác. Dù giữ nguyên bộ lấy
+mẫu path và cơ chế cập nhật pheromone của ACO, trọng số cạnh đã được bổ sung
+một cost-to-go potential. Khi dùng Dijkstra potential, success rate vọt lên
+100\% trên room và 96.7\% trên maze (trường hợp duy nhất thất bại 0/30 là
+\texttt{maze512-1-0} scenario~9 do vượt ngưỡng \texttt{step\_limit}), kéo
+median gap xuống chỉ còn 0.0022 và 0.0045. Vì potential này exact đối với
+movement model, đàn kiến thực chất đang tận dụng đúng loại thông tin admissible
+mà A$^*$ sử dụng, đổi lại tốn khoảng 2\,MiB bộ nhớ và một bước tiền xử lý
+không nằm trong search timer được báo cáo. Do đó, kết luận xác đáng là một
+phương pháp hybrid informed search có thể đạt chất lượng lời giải cạnh tranh,
+chứ không thể suy ra rằng pure ant colony ngang ngửa với A$^*$.
 
-Có thêm một bài học ở mức implementation. Informed variant chỉ thay hook
-\texttt{\_eta}; phần còn lại của ACO code được dùng chung. Điều đó biến so sánh
-thành một ablation sạch của heuristic information, nhưng cũng có nghĩa kết quả
-phụ thuộc vào chất lượng và chi phí của potential. Trên một bản đồ mà việc tính
-potential đắt so với ACO search, lợi thế hybrid có thể biến mất. Báo cáo trình
-bày cả search timer và peak memory để trade-off này thấy được.
+Ở mức cài đặt, biến thể informed chỉ ghi đè duy nhất hook \texttt{\_eta} và
+dùng lại toàn bộ mã nguồn ACO còn lại. Thiết kế này biến phép đối chiếu thành
+một ablation sạch về heuristic information, nhưng đồng thời cho thấy hiệu quả
+phụ thuộc chặt vào chất lượng và chi phí tính toán của potential. Trên những
+bản đồ mà việc dựng potential tốn kém so với quá trình tìm kiếm của ACO, lợi
+thế hybrid có thể không còn nữa. Vì vậy, báo cáo trình bày đồng thời cả search
+timer lẫn peak memory để người đọc thấy rõ sự đánh đổi này.
 
 \section{Vì sao JPS chiếm ưu thế trong benchmark này---và khi nào có thể không}
 \label{sec:discussion-jps}

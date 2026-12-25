@@ -4,11 +4,12 @@
 \section{Dữ liệu}
 \label{sec:data}
 
-Các bản đồ lấy từ MovingAI grid benchmark~\cite{movingai}. Cả bảy bản đồ đều
-có kích thước $512\times512$ và dùng định dạng octile. Hai map family được đại
-diện: bốn bản đồ room và ba bản đồ maze. Trees (\texttt{T}) được xem là
-obstacle, giống hệt \texttt{@}. Mỗi bản đồ đóng góp 10 scenario, được lấy mẫu
-từ file scenario gốc bằng một seed xác định, cho tổng cộng 70 scenario đánh giá.
+Các bản đồ được lấy từ MovingAI grid benchmark~\cite{movingai}. Cả bảy bản đồ
+đều có kích thước $512\times512$ và dùng định dạng octile, đại diện cho hai
+map family: bốn bản đồ room và ba bản đồ maze. Các ô cây xanh (\texttt{T})
+được coi là obstacle, giống hệt ký tự \texttt{@}. Mỗi bản đồ đóng góp 10
+scenario được lấy mẫu xác định từ file gốc theo seed cố định, tạo thành tổng
+cộng 70 scenario đánh giá.
 
 \begin{table}[htbp]
 \centering
@@ -43,11 +44,12 @@ phục từ bản backup bị ignore được mô tả trong README của dự �
 \end{minipage}
 \end{table}
 
-Việc chia tuning và reporting được cố định trước khi chạy experiment. File
-TUNE chứa 12 scenario (ba scenario từ mỗi bản đồ room); reporting split là tập
-70 scenario TEST ở trên. Các sweep chỉ chạy trên TUNE, và tham số được chọn
-sau đó mới áp dụng cho TEST. Không có reporting scenario nào được dùng để chọn
-$\beta$, $\alpha$, $\rho$ hoặc số ant.
+Việc phân chia hai tập tuning và reporting được cố định trước khi tiến hành
+thực nghiệm. Tập TUNE gồm 12 scenario (mỗi bản đồ room đóng góp ba scenario),
+còn tập reporting là 70 scenario TEST nêu trên. Toàn bộ quá trình sweep tham
+số chỉ diễn ra trên tập TUNE trước khi áp dụng cấu hình đã chọn sang TEST;
+không có scenario nào thuộc tập reporting được dùng để tinh chỉnh $\beta$,
+$\alpha$, $\rho$ hay số lượng ant.
 
 \section{Thuật toán và tham số}
 \label{sec:parameters}
@@ -85,11 +87,12 @@ memory probe.
 \end{minipage}
 \end{table}
 
-Pure ACO baseline dùng $\beta=2.5$, giá trị mặc định của phần cài đặt. Các biến
-thể informed được đánh giá với $\beta=2.5$ và $\beta=8$; potential ablation
-dùng Dijkstra cost-to-go table so với octile distance. Dijkstra potential là
-exact cho movement model, nên informed variant là một hybrid mạnh, không phải
-heuristic ACO thông thường. Báo cáo tách hai nhóm ACO này ở mọi nơi.
+Pure ACO baseline sử dụng giá trị mặc định $\beta=2.5$ của bản cài đặt. Các
+biến thể informed được đánh giá ở cả hai mức $\beta=2.5$ và $\beta=8$; phép
+ablation đối chiếu giữa bảng Dijkstra cost-to-go và octile distance. Vì
+Dijkstra potential là exact đối với movement model, biến thể informed đóng vai
+trò một phương pháp hybrid mạnh chứ không phải ACO thuần túy. Do đó, báo cáo
+luôn tách biệt rõ hai nhóm này trong mọi phần phân tích.
 
 \section{Metrics}
 \label{sec:metrics}
@@ -126,22 +129,24 @@ Báo cáo dùng sáu nhóm metric:
 \label{sec:statistics}
 
 Các thuật toán deterministic được so sánh bằng paired two-sided Wilcoxon
-signed-rank test trên 70 scenario, dùng normal approximation với tie correction
-và continuity correction được cài đặt trong \texttt{metrics.py}. Paired
-difference bằng 0 bị loại bởi test. So sánh cost giữa A$^*$ và Theta$^*$ có 60
-paired difference khác 0 vì 10 scenario có cost bằng nhau. Success indicator
-của các ACO variant được so sánh bằng exact two-sided McNemar test trên paired
-(scenario, seed) outcome. Phân phối gap của successful ACO run được so sánh bằng
-two-sided Mann--Whitney $U$ test; đây là kiểm tra thứ cấp vì điều kiện hóa trên
-success làm thay đổi population.
+signed-rank test trên 70 scenario, áp dụng normal approximation với hiệu chỉnh
+đồng hạng (tie correction) và hiệu chỉnh liên tục (continuity correction) cài
+đặt trong \texttt{metrics.py}. Các cặp có độ lệch bằng 0 được loại bỏ khỏi
+phép kiểm định; do đó, phép so sánh chi phí giữa A$^*$ và Theta$^*$ chỉ xét
+60 cặp khác 0 (10 scenario còn lại có cùng chi phí). Tỉ lệ thành công của các
+biến thể ACO được kiểm định bằng exact two-sided McNemar test trên các cặp kết
+quả (scenario, seed). Phân phối gap của các lần chạy ACO thành công được so
+sánh bằng two-sided Mann--Whitney $U$ test; đây chỉ là kiểm định bổ trợ vì
+việc lọc theo điều kiện thành công đã làm thay đổi tập mẫu.
 
-Median và interquartile range là descriptive statistic chính. Benchmark dùng 30
-seed cho mọi ACO scenario và báo cáo median của run-level quantity, không bao
-giờ báo cáo best run. Dự án báo cáo p-value cho một tập nhỏ các so sánh được chỉ
-định trước và không tuyên bố global significance sau multiple-testing
-correction. Vì sample size lớn với ACO, p-value có thể rất nhỏ ngay cả khi
-practical effect vừa phải; các bảng vì vậy giữ median/IQR và success rate bên
-cạnh test result.
+Median và IQR là hai thống kê mô tả chính. Bộ benchmark chạy 30 seed cho mỗi
+scenario của ACO và báo cáo median ở mức lần chạy (run-level), tuyệt đối không
+chỉ chọn kết quả tốt nhất (best run). Báo cáo chỉ công bố p-value cho một số
+ít phép so sánh được xác định trước và không tuyên bố ý nghĩa toàn cục sau
+hiệu chỉnh đa kiểm định (multiple-testing correction). Với cỡ mẫu lớn của ACO,
+p-value dễ trở nên rất nhỏ ngay cả khi effect size ở mức vừa phải; vì vậy các
+bảng kết quả luôn đi kèm median/IQR và success rate ngay cạnh giá trị kiểm
+định.
 
 \section{Môi trường và đo lường}
 \label{sec:environment}

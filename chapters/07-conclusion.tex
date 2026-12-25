@@ -1,31 +1,37 @@
 \chapter{Kết luận và hướng phát triển}
 \label{chap:conclusion}
 
-Báo cáo này so sánh heuristic search và một metaheuristic trên cùng một benchmark
-lưới 8-connected với movement model no-corner-cutting. A$^*$ với octile heuristic
-và JPS trả về reference optimal cost trên toàn bộ 70 scenario. Trong JPS-focused
-run, JPS giảm median expanded count từ 51{,}902.5 xuống 514.5 và nhanh hơn trên
-mọi scenario, với median per-scenario speedup 16.63. Theta$^*$ trả về any-angle
-path ngắn hơn trong 60/70 scenario (median gap $-4.53\%$ tổng thể), nhưng bị giới
-hạn bởi line-of-sight check và không có global optimality guarantee. Ví dụ
-$3\times3$ với conservative LOS làm rõ vì sao tuyên bố chất lượng của nó phụ thuộc
-vào định nghĩa một any-angle segment hợp lệ; đó không phải bug, mà là ranh giới
-giữa hai movement model.
+Báo cáo đã so sánh nhóm phương pháp heuristic search với một metaheuristic
+(ACO) trên cùng bộ benchmark lưới 8-connected tuân thủ movement model
+no-corner-cutting. Cả A$^*$ dùng octile heuristic lẫn JPS đều tìm được đúng
+reference optimal cost trên toàn bộ 70 scenario. Trong lần chạy chuyên biệt
+cho JPS, thuật toán cắt giảm median expanded count từ 51{,}902.5 xuống 514.5
+và nhanh hơn trên mọi scenario, đạt median per-scenario speedup 16.63.
+Theta$^*$ tạo ra any-angle path ngắn hơn ở 60/70 scenario (median gap
+$-4.53\%$ tổng thể), nhưng bị chậm lại do chi phí kiểm tra line of sight và
+không có global optimality guarantee. Ví dụ phản chứng $3\times3$ với
+conservative LOS làm rõ rằng chất lượng lời giải của Theta$^*$ phụ thuộc trực
+tiếp vào định nghĩa đoạn any-angle hợp lệ---đây không phải lỗi cài đặt mà là
+ranh giới giữa hai movement model.
 
-Pure ACO với heuristic nghịch đảo khoảng cách mặc định chỉ giải được 30/2{,}100
-run. Failure của nó được giải thích bởi scale của heuristic trên lưới
-$512\times512$, nơi khác biệt giữa các weight candidate lân cận rất nhỏ trước khi
-path hoàn chỉnh đầu tiên được tìm thấy. Informed variant với Dijkstra cost-to-go
-potential và $\beta=8$ giải được 98.6\% run với median gap 0.24\%; nó trả khoảng
-2\,MiB bộ nhớ cho potential và loại preprocessing time khỏi search timer. Đây là
-một extension có ý nghĩa, nhưng là hybrid method, không phải bằng chứng pure ant
-colony sánh được với heuristic search.
+Đối với ACO, biến thể pure dùng heuristic nghịch đảo khoảng cách mặc định chỉ
+giải được 30/2{,}100 lần chạy. Nguyên nhân nằm ở scale của heuristic trên lưới
+$512\times512$, khiến chênh lệch trọng số giữa các ô lân cận quá nhỏ trước khi
+đàn kiến tìm được đường đi hoàn chỉnh đầu tiên. Khi bổ sung Dijkstra
+cost-to-go potential cùng $\beta=8$, tỉ lệ thành công đạt 98.6\% với median
+gap 0.24\% (trường hợp duy nhất thất bại 0/30 là \texttt{maze512-1-0}
+scenario~9 do optimal path vượt quá \texttt{step\_limit}), đổi lại tốn khoảng
+2\,MiB bộ nhớ cho mảng potential và chưa tính thời gian tiền xử lý vào search
+timer. Đây là một mở rộng hybrid giàu ý nghĩa, song không thể coi là bằng
+chứng cho thấy pure ant colony sánh ngang với heuristic search.
 
-Density experiment thêm một cảnh báo phương pháp luận: speed-up bề ngoài ở
-obstacle density 40\% là do percolation làm connected component co lại, không phải
-do thuật toán nhanh hơn. Cùng với khác biệt lợi thế của JPS theo map family, điều
-này ủng hộ kết luận được phát biểu theo map family và theo metric, phù hợp với No
-Free Lunch theorem.
+Thực nghiệm thay đổi mật độ vật cản cũng rút ra một lưu ý phương pháp luận
+quan trọng: mức tăng tốc bề ngoài tại obstacle density 40\% thực chất bắt nguồn
+từ hiện tượng percolation làm thu hẹp connected component, chứ không phải do
+thuật toán chạy nhanh hơn. Kết hợp với sự biến thiên lợi thế của JPS theo từng
+map family, kết quả này củng cố quan điểm rằng các kết luận thực nghiệm phải
+luôn gắn chặt với từng map family và metric cụ thể, đúng theo tinh thần No Free
+Lunch theorem.
 
 \section{Hướng phát triển}
 \label{sec:future-work}

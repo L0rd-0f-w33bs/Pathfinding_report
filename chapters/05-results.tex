@@ -8,7 +8,7 @@ obstacle density ảnh hưởng đến các thuật toán deterministic ra sao, 
 lường memory và ablation cho thấy điều gì. Trừ khi có ghi chú khác, các số liệu
 là median và reference của gap là A$^*$ trên cùng scenario.
 
-\section{Benchmark chính}
+\section{Kết quả thực nghiệm chính}
 \label{sec:results-main}
 
 \begin{figure}[htbp]
@@ -23,38 +23,42 @@ là median và reference của gap là A$^*$ trên cùng scenario.
 
 \input{tables/main_family}
 
-A$^*$, Theta$^*$ và JPS đều thành công trên mọi test scenario. A$^*$ và JPS có
-optimality gap đúng bằng $0$ trên toàn bộ 70 scenario, khớp với reference
-\texttt{optimal\_distance} của MovingAI scenario file. Theta$^*$ có median gap
-âm: $-4.70\%$ trên room map và $-3.47\%$ trên maze map, tổng thể là $-4.53\%$.
-Gap âm là hệ quả kỳ vọng của việc cho phép any-angle segment; nó không có nghĩa
-Theta$^*$ làm tốt hơn trên cùng một search space. Theta$^*$ trả path ngắn hơn
-trong 60/70 scenario và cùng cost trong 10 scenario còn lại; nó không bao giờ
-trả path dài hơn trong benchmark này.
+Cả A$^*$, Theta$^*$ và JPS đều thành công trên toàn bộ 70 scenario kiểm thử.
+A$^*$ và JPS đạt optimality gap đúng bằng $0$ trên cả 70 scenario, khớp hoàn
+toàn với giá trị tham chiếu \texttt{optimal\_distance} trong file scenario của
+MovingAI. Ngược lại, Theta$^*$ có median gap âm: $-4.70\%$ trên bản đồ room và
+$-3.47\%$ trên bản đồ maze, tính chung toàn bộ là $-4.53\%$. Giá trị gap âm là
+hệ quả tất yếu khi cho phép đoạn đường any-angle chứ không hàm ý Theta$^*$
+``tối ưu hơn'' trên cùng một search space. Xét tổng thể, Theta$^*$ tìm được
+path ngắn hơn trong 60/70 scenario và bằng chi phí ở 10 scenario còn lại; thuật
+toán chưa bao giờ trả về path dài hơn A$^*$ trong bộ benchmark này.
 
-Runtime kể một câu chuyện khác. Trong main run, median runtime của Theta$^*$ là
-2{,}325.8\,ms trên room map so với 525.0\,ms của A$^*$, và 5{,}330.7\,ms trên
-maze map so với 969.6\,ms. Mức chậm khoảng 4.4--5.5$\times$ là cái giá của LOS
-predicate (và của hướng dẫn Euclidean so với octile), không phải do khác biệt
-lớn về số expanded node: median expanded count của Theta$^*$ gần với A$^*$
-(37{,}014 so với 36{,}722 trên room; 92{,}375.5 so với 92{,}428.5 trên maze).
-Paired Wilcoxon test xác nhận cả runtime difference và cost difference
-(Mục~\ref{sec:results-stats}).
+Xét về thời gian chạy, kết quả mang chiều hướng ngược lại. Ở main run, median
+runtime của Theta$^*$ đạt 2{,}325.8\,ms trên room (so với 525.0\,ms của A$^*$)
+và 5{,}330.7\,ms trên maze (so với 969.6\,ms của A$^*$). Việc chậm hơn khoảng
+4.4--5.5$\times$ chủ yếu bắt nguồn từ chi phí kiểm tra LOS predicate (cùng với
+heuristic Euclidean yếu hơn octile), chứ không phải do mở rộng nhiều node hơn:
+median expanded count của Theta$^*$ khá sát với A$^*$ (37{,}014 so với
+36{,}722 trên room; 92{,}375.5 so với 92{,}428.5 trên maze). Các phép kiểm định
+paired Wilcoxon đều xác nhận ý nghĩa thống kê của cả sự chênh lệch về runtime
+lẫn chi phí (Mục~\ref{sec:results-stats}).
 
-JPS là phương pháp nhanh nhất trong ba phương pháp trên cả hai map family. Trong
-main run, nó giảm median runtime từ 525.0 xuống 31.6\,ms trên room map
-(16.6$\times$) và từ 969.6 xuống 49.8\,ms trên maze map (19.5$\times$), đồng
-thời giảm expanded node từ 36{,}722 xuống 301.5 (room) và từ 92{,}428.5 xuống
-1{,}010 (maze). Các ratio này là descriptive ratio của median trong cùng một
-run; paired per-scenario analysis nằm ở Mục~\ref{sec:results-jps}.
+JPS là thuật toán nhanh nhất trên cả hai map family. Trong main run, JPS kéo
+giảm median runtime từ 525.0 xuống 31.6\,ms trên room (16.6$\times$) và từ
+969.6 xuống 49.8\,ms trên maze (19.5$\times$), đồng thời cắt giảm mạnh số
+expanded node từ 36{,}722 xuống 301.5 (room) và từ 92{,}428.5 xuống 1{,}010
+(maze). Đây là tỉ số mô tả giữa các giá trị median trong cùng một lần chạy;
+phân tích paired theo từng scenario được trình bày chi tiết tại
+Mục~\ref{sec:results-jps}.
 
-Pure ACO kém xa về success. Naive variant giải 30/1{,}200 room run (2.5\%) và
-không giải được maze run nào trong 900 run; gap chỉ được báo cáo cho 30
-successful room run, và median runtime gần bằng budget 500\,ms. Lý do là
-heuristic scale đã thảo luận ở Mục~\ref{sec:aco}, không phải path-legality
-failure: các path trả về hợp lệ, nhưng colony hiếm khi hoàn thành path trên kích
-thước lưới này. Informed variant được đánh giá riêng ở
-Mục~\ref{sec:results-aco}.
+Ngược lại, pure ACO đạt tỉ lệ thành công rất thấp. Biến thể naive chỉ giải
+được 30/1{,}200 lần chạy trên room (2.5\%) và hoàn toàn không giải được trường
+hợp nào trên 900 lần chạy ở maze; do đó gap chỉ được thống kê trên 30 lần chạy
+thành công ở room, và median runtime gần chạm ngưỡng budget 500\,ms. Nguyên
+nhân nằm ở vấn đề scale của heuristic đã phân tích ở Mục~\ref{sec:aco}, chứ
+không phải lỗi hợp lệ của path: mọi đường đi trả về đều hợp lệ, nhưng đàn kiến
+hiếm khi chạm tới được goal trên bản đồ kích thước lớn như vậy. Các biến thể
+informed được đánh giá tách biệt ở Mục~\ref{sec:results-aco}.
 
 \section{ACO: naive baseline, informed variant, tuning và hội tụ}
 \label{sec:results-aco}
@@ -78,15 +82,20 @@ run không tạo ra path hoàn chỉnh nào. Failure do đó không phải là t
 suboptimal; đó là một quá trình search không thể tìm được goal state một cách
 tin cậy trước khi budget hết.
 
-Các informed variant thay đổi bức tranh chỉ khi potential đủ mạnh. Với octile
-potential ở $\beta=8$, success là 31.9\% trên room và 3.3\% trên maze, và median
-gap trên successful run là 1.6655 (166.6\%) trên room và 6.0974 trên maze. Với
-Dijkstra cost-to-go potential, success tăng lên 100\% trên room và 96.7\% trên
-maze; median gap là 0.0022 và 0.0045, và success tổng thể là 2{,}070/2{,}100
-(98.6\%). Run fail duy nhất là \texttt{maze512-1-0} scenario 9, nơi cả 30 run
-đều fail. Dijkstra potential là exact cho movement model, nên colony được dẫn
-bởi một cost-to-go mạnh, admissible; đây là hybrid A$^*$--ACO extension, không
-phải pure ant colony.
+Các biến thể informed chỉ cải thiện rõ rệt khi hàm potential đủ mạnh. Với
+octile potential tại $\beta=8$, success rate đạt 31.9\% trên room và 3.3\%
+trên maze, đi kèm median gap rất cao (1.6655, tức 166.6\% trên room và 6.0974
+trên maze tính trên các lần chạy thành công). Khi chuyển sang Dijkstra
+cost-to-go potential, success rate vọt lên 100\% trên room và 96.7\% trên maze;
+median gap giảm xuống chỉ còn 0.0022 và 0.0045, với tỉ lệ thành công tổng thể
+2{,}070/2{,}100 (98.6\%). Trường hợp thất bại duy nhất là
+\texttt{maze512-1-0} scenario~9, nơi cả 30/30 lần chạy đều không thành công.
+Nguyên nhân gốc rễ không phải do budget hay potential, mà do đường đi tối ưu
+của scenario này dài tới 4{,}288 ô (cost 4{,}287.0), vượt quá giới hạn
+\texttt{step\_limit} $=4(512+512)+64=4{,}160$ ô trong cài đặt ACO. Vì Dijkstra
+potential là chính xác (exact) đối với movement model, đàn kiến được dẫn hướng
+bởi một thông tin cost-to-go admissible rất mạnh; do đó đây là phần mở rộng
+hybrid A$^*$--ACO chứ không còn là pure ant colony.
 
 Khác biệt giữa hai potential cũng thể hiện trong evaluation count. Dijkstra
 variant đạt median 79 path hoàn chỉnh mỗi room run và 32.5 mỗi maze run; octile
@@ -304,26 +313,29 @@ là validation rằng kết quả báo cáo dùng đúng benchmark dự định.
 
 \input{tables/tests}
 
-Các test tổng hợp ở Bảng~\ref{tab:tests} ủng hộ các khẳng định chính. Với các
-thuật toán deterministic, A$^*$ và JPS khác nhau về runtime và expanded node với
-$p=3.64\times10^{-13}$; A$^*$ và Theta$^*$ khác nhau về runtime với cùng
-p-value và về expanded node với $p=1.77\times10^{-5}$. Khác biệt cost của
-Theta$^*$ có ý nghĩa trên 60 scenario có difference khác 0
-($p=1.67\times10^{-11}$); 10 scenario cost bằng nhau bị loại bởi Wilcoxon test.
-So sánh jump cache có $p=1.55\times10^{-9}$ nghiêng về variant không cache. Với
-success của ACO, các McNemar test nằm rất xa conventional threshold: naive so
-với Dijkstra $\beta=8$ có $p<10^{-300}$, Dijkstra $\beta=2.5$ so với $\beta=8$
-có $p=1.86\times10^{-155}$, và Dijkstra $\beta=8$ so với octile $\beta=8$ có
-$p<10^{-300}$. Các gap comparison conditional on success cũng nghiêng về Dijkstra
-potential, nhưng đó là test thứ cấp vì sample bị giới hạn ở successful run.
+Các bài kiểm định được tổng hợp trong Bảng~\ref{tab:tests} củng cố những kết
+luận chính của báo cáo. Với các thuật toán deterministic, A$^*$ và JPS khác
+biệt rõ rệt về cả runtime lẫn số expanded node ($p=3.64\times10^{-13}$);
+A$^*$ và Theta$^*$ khác nhau về runtime với cùng p-value và về số expanded
+node với $p=1.77\times10^{-5}$. Chênh lệch chi phí của Theta$^*$ có ý nghĩa
+thống kê trên 60 scenario có độ lệch khác 0 ($p=1.67\times10^{-11}$), do 10
+scenario có chi phí bằng nhau bị Wilcoxon test loại bỏ. Phép so sánh jump
+cache cho $p=1.55\times10^{-9}$, nghiêng về biến thể không dùng cache. Đối
+với success rate của ACO, các McNemar test đều nhỏ hơn rất nhiều so với ngưỡng
+thông thường: naive so với Dijkstra $\beta=8$ ($p<10^{-300}$), Dijkstra
+$\beta=2.5$ so với $\beta=8$ ($p=1.86\times10^{-155}$), và Dijkstra $\beta=8$
+so với octile $\beta=8$ ($p<10^{-300}$). Các kiểm định gap có điều kiện trên
+những lần chạy thành công cũng nghiêng về Dijkstra potential, song chỉ mang vai
+trò bổ trợ vì tập mẫu đã bị giới hạn lại.
 
-Hai lưu ý được áp dụng. Thứ nhất, p-value nhỏ trên 2{,}100 ACO run cần được đọc
-cùng effect size: Dijkstra variant tốt hơn octile variant với khoảng cách lớn cả
-về success lẫn gap, nên test không chỉ là artifact của sample size. Thứ hai, các
-test runtime và expanded của thuật toán deterministic dùng cùng 70 scenario như
-các bảng mô tả; tập scenario là cố định và không được lấy mẫu từ toàn bộ MovingAI
-map, nên inference là về 70 scenario này, không phải tuyên bố phổ quát cho mọi
-lưới.
+Cần lưu ý hai điểm khi diễn giải các kết quả kiểm định này. Thứ nhất, các
+p-value rất nhỏ trên 2{,}100 lần chạy ACO luôn cần được đọc kèm effect size:
+biến thể Dijkstra vượt xa biến thể octile về cả success rate lẫn gap, do đó
+kết quả không đơn thuần là hệ quả của cỡ mẫu lớn. Thứ hai, các kiểm định cho
+thuật toán deterministic đều sử dụng đúng 70 scenario như trong các bảng mô
+tả; tập mẫu này là cố định chứ không lấy ngẫu nhiên trên toàn bộ kho MovingAI,
+nên các suy luận chỉ áp dụng trong phạm vi 70 scenario này thay vì khẳng định
+phổ quát cho mọi loại lưới.
 
 \section{Tóm tắt các kết quả thực nghiệm}
 \label{sec:results-summary}

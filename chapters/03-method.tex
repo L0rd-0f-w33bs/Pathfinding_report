@@ -4,11 +4,12 @@
 \section{Kiến trúc}
 \label{sec:architecture}
 
-Phần cài đặt tách input/validation, algorithm logic, measurement và experiment
-script. Search code chỉ phụ thuộc vào lưới, movement model và heuristic; nó
-không đọc file và không đo I/O. Cách tách này giữ cho runtime measurement tập
-trung vào search loop và cho phép benchmark runner xử lý mọi thuật toán qua cùng
-một interface.
+Bản cài đặt tách bạch rõ các phần: đọc/kiểm tra dữ liệu đầu vào, logic thuật
+toán, đo lường và script chạy thực nghiệm. Mã nguồn tìm kiếm chỉ phụ thuộc vào
+lưới, movement model và heuristic; hoàn toàn không đọc file hay đo I/O. Cách
+thiết kế này giúp phép đo runtime tập trung hoàn toàn vào search loop, đồng
+thời cho phép benchmark runner gọi mọi thuật toán thông qua cùng một giao diện
+(interface).
 
 \begin{table}[htbp]
 \centering
@@ -42,35 +43,38 @@ Verification & \texttt{tests/} & 145 unit và property test \\
 \end{tabular}
 \end{table}
 
-Public API được chủ động giữ nhỏ. Caller load một grid và một scenario, khởi tạo
-một thuật toán, rồi gọi \texttt{solve(grid, start, goal)}. \texttt{SearchResult}
-trả về chứa success, cost, path, expanded node, evaluation, runtime và các field
-riêng của từng thuật toán. Benchmark runner kiểm tra lại mọi path được trả về
-bằng một independent checker trước khi ghi một dòng vào CSV.
+Public API được thiết kế gọn nhẹ: người gọi chỉ cần nạp grid cùng scenario,
+khởi tạo thuật toán rồi gọi \texttt{solve(grid, start, goal)}. Đối tượng
+\texttt{SearchResult} trả về gồm trạng thái thành công (success), cost, path,
+số expanded node, số evaluation, runtime và các trường thông tin riêng của
+từng thuật toán. Trước khi ghi bất kỳ dòng nào vào CSV, benchmark runner đều
+xác minh lại mọi path bằng một bộ kiểm tra độc lập.
 
 \section{Shared contract và legal-path validation}
 \label{sec:contract}
 
-Mọi thuật toán tuân theo cùng một contract:
+Tất cả các thuật toán đều tuân thủ chung một contract:
 \begin{itemize}
-  \item \texttt{solve} trả về \texttt{success=False} thay vì ném exception khi
-        không có path; endpoint không hợp lệ được báo thành error.
-  \item Path chỉ được trả về khi mọi điểm đều free và mọi bước đều hợp lệ theo
-        movement model no-corner-cutting. Path của ACO được kiểm tra thêm tính
-        đơn giản và tính đầy đủ từ start đến goal.
-  \item \texttt{expanded} đếm các node pop thực sự được expanded;
-        \texttt{generated} đếm các successor được sinh. ACO báo
-        \texttt{expanded = None} (``n/a'') vì node expansion không phải đại
-        lượng có ý nghĩa với ACO; \texttt{evaluations} chỉ đếm các lời giải
-        hoàn chỉnh, hợp lệ.
-  \item \texttt{runtime\_ms} chỉ bao gồm search loop. Input loading, path
-        reconstruction ngoài timer, validation và dựng Dijkstra potential không
-        được tính.
-  \item Với stochastic run, runner gọi \texttt{for\_run(seed)} để mỗi seed nhận
-        một algorithm instance mới, được seed độc lập, thay vì lặp lại cùng một
-        seed.
-  \item \texttt{allow\_corner\_cutting} chỉ tồn tại cho ablation; mọi kết quả
-        báo cáo đều dùng mặc định \texttt{False}.
+  \item \texttt{solve} trả về \texttt{success=False} thay vì phát sinh
+        exception khi không tìm thấy path; trường hợp đầu mút không hợp lệ
+        cũng được báo thành lỗi.
+  \item Path chỉ được trả về khi mọi điểm đều là free cell và mọi bước đều hợp
+        lệ theo movement model no-corner-cutting. Riêng path của ACO được kiểm
+        tra thêm tính đơn (không có chu trình) và tính liên thông đầy đủ từ
+        start đến goal.
+  \item \texttt{expanded} đếm số node thực sự được pop và mở rộng;
+        \texttt{generated} đếm số successor được sinh ra. ACO trả về
+        \texttt{expanded = None} (``n/a'') vì khái niệm mở rộng node không áp
+        dụng cho thuật toán này; thay vào đó, \texttt{evaluations} chỉ đếm các
+        lời giải hoàn chỉnh và hợp lệ.
+  \item \texttt{runtime\_ms} chỉ đo thời gian của search loop, không bao gồm
+        đọc dữ liệu, dựng lại path ngoài bộ đếm giờ, validation hay tiền xử lý
+        Dijkstra potential.
+  \item Với các lần chạy stochastic, runner gọi \texttt{for\_run(seed)} để mỗi
+        seed khởi tạo một thể hiện (instance) thuật toán độc lập mới, tránh lặp
+        lại cùng một trạng thái ngẫu nhiên.
+  \item Tùy chọn \texttt{allow\_corner\_cutting} chỉ dùng cho ablation; toàn
+        bộ kết quả chính đều giữ giá trị mặc định là \texttt{False}.
 \end{itemize}
 
 \section{Quyết định cài đặt theo từng thuật toán}
@@ -91,23 +95,27 @@ thủ là thiết yếu đối với correctness contract; Bresenham LOS chỉ �
 cho ablation.
 
 \paragraph{JPS.}
-Phần cài đặt tính trước pruning rule cho tám hướng và dùng routine
-\texttt{\_jump} lặp. Khi tìm thấy goal, chuỗi jump point được triển khai thành
-các cell step đơn vị để kết quả vẫn thỏa cell-level path contract. Jump cache
-tùy chọn ánh xạ \texttt{(node, direction)} sang kết quả jump. Cache đúng về
-mặt thuật toán, nhưng benchmark ở Mục~\ref{sec:results-jps} cho thấy overhead
-của dictionary và tuple lớn hơn scan cost mà nó tiết kiệm trong Python.
+Bản cài đặt áp dụng sẵn quy tắc pruning cho cả tám hướng và dùng hàm
+\texttt{\_jump} dạng vòng lặp thay vì đệ quy. Khi tìm thấy goal, chuỗi jump
+point sẽ được khai triển thành các bước ô đơn vị để vẫn thỏa mãn path contract
+ở mức ô lưới. Tùy chọn jump cache ánh xạ cặp \texttt{(node, direction)} tới
+kết quả jump. Dù đúng về mặt thuật toán, kết quả benchmark ở
+Mục~\ref{sec:results-jps} cho thấy chi phí quản lý dictionary và tuple trong
+Python lớn hơn lượng scan cost tiết kiệm được.
 
 \paragraph{ACO.}
-Pheromone được lưu trên directed edge vì giá trị khi rời một cell phụ thuộc vào
-hướng đi. Bảng pheromone là thưa: edge chưa từng được cập nhật ngầm giữ
-$\tau_0=1$. Bay hơi là lazy; một global decay factor được cập nhật một lần mỗi
-vòng, nên chi phí tỉ lệ với touched edge thay vì toàn bộ grid edge. Best-so-far
-path nhận deposit. Step limit của mỗi ant là một map-scale bound
-$\min(|V|,\,4(W+H)+64)$, đủ lớn để không cắt ngắn path hợp lệ trong mê cung và
-đủ nhỏ để ngăn lang thang vô hạn. Informed variant chỉ override hook
-\texttt{\_eta}; potential được cache theo (grid, goal, corner-cutting) và được
-dựng một lần cho mỗi scenario.
+Pheromone được lưu trên directed edge vì giá trị của việc rời một ô phụ thuộc
+vào hướng di chuyển. Bảng pheromone được tổ chức thưa (sparse): các cạnh chưa
+từng cập nhật mặc định mang giá trị $\tau_0=1$. Cơ chế bay hơi thực hiện theo
+kiểu lazy bằng cách cập nhật một hệ số suy giảm toàn cục sau mỗi vòng lặp, nhờ
+đó chi phí chỉ tỉ lệ với số cạnh từng được chạm tới thay vì toàn bộ cạnh của
+lưới. Pheromone chỉ được deposit lên best-so-far path. Giới hạn số bước của
+mỗi ant được đặt theo kích thước bản đồ là $\min(|V|,\,4(W+H)+64)$ nhằm tránh
+lang thang vô hạn. (Tuy nhiên, như phân tích ở Mục~\ref{sec:results-aco},
+ngưỡng $4{,}160$ trên lưới $512\times512$ vẫn ngắn hơn optimal path dài
+$4{,}288$ ô của \texttt{maze512-1-0} scenario~9.) Biến thể informed chỉ ghi đè
+hook \texttt{\_eta}; mảng potential được cache theo cặp (grid, goal,
+corner-cutting) và dựng một lần cho mỗi scenario.
 
 \section{Kiểm chứng và testing}
 \label{sec:testing}

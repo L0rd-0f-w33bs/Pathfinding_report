@@ -3,129 +3,134 @@
 
 \section{Bối cảnh}
 Path planning trên lưới là một bài toán kinh điển trong artificial
-intelligence, robotics và phát triển game. Lưới là một mô hình đơn giản nhưng
-đủ diễn đạt để biểu diễn phòng, mê cung, hành lang kho và navigation mesh.
-Cách tiếp cận cổ điển là heuristic search: A$^*$~\cite{hart1968astar} khám
-phá đồ thị với một estimate admissible của chi phí còn lại, trong khi
-Theta$^*$ và Jump Point Search (JPS) mở rộng ý tưởng này cho any-angle search
-và pruned search tương ứng~\cite{nash2010theta,harabor2011jps}. Một hướng
-khác là metaheuristics như Ant Colony Optimization (ACO), vốn xây dựng lời
-giải một cách stochastic từ pheromone và heuristic
+intelligence, robotics và phát triển game. Dù đơn giản, mô hình lưới vẫn đủ
+sức biểu diễn hiệu quả phòng ốc, mê cung, hành lang kho và navigation mesh.
+Cách tiếp cận truyền thống là heuristic search: A$^*$~\cite{hart1968astar}
+khám phá đồ thị nhờ một ước lượng admissible của chi phí còn lại, trong khi
+Theta$^*$ và Jump Point Search (JPS) mở rộng ý tưởng này theo hướng any-angle
+search và pruned search~\cite{nash2010theta,harabor2011jps}. Một hướng tiếp
+cận khác là metaheuristics như Ant Colony Optimization (ACO), vốn xây dựng lời
+giải theo cơ chế stochastic dựa trên pheromone và heuristic
 information~\cite{stutzle2002aco}.
 
-Dự án được đặt trong Chủ đề~4 của môn Giải thuật Nâng cao:
-\emph{metaheuristics (ACO/GA/PSO) so với heuristic search}. Việc so sánh không
-phải là một cuộc thi giữa một thuật toán ``tốt'' và một thuật toán ``tệ''.
-Đó là nghiên cứu về những gì mỗi nhóm phương pháp bảo đảm, cái giá phải trả,
-và cấu trúc bài toán nào làm các giả định của chúng đúng. No Free Lunch (NFL)
-theorem~\cite{wolpert1997nfl} khẳng định không có thuật toán optimization nào
-vượt trội so với mọi thuật toán khác trên mọi objective function; vì vậy các
-kết luận thực nghiệm phải được đặt trong điều kiện của benchmark family và
-metric. Báo cáo này làm rõ các điều kiện đó.
+Dự án này thuộc Chủ đề~4 của môn Giải thuật Nâng cao:
+\emph{metaheuristics (ACO/GA/PSO) so với heuristic search}. Mục tiêu của phép
+so sánh không phải để phân định một thuật toán ``tốt'' và một thuật toán
+``tệ'', mà để làm rõ mỗi nhóm phương pháp đảm bảo được gì, đánh đổi chi phí
+ra sao, và cấu trúc bài toán nào khiến các giả định của chúng phát huy tác
+dụng. Theo No Free Lunch (NFL) theorem~\cite{wolpert1997nfl}, không có thuật
+toán optimization nào vượt trội hơn mọi thuật toán khác trên mọi objective
+function; do đó, các kết luận thực nghiệm phải được đặt trong ngữ cảnh cụ thể
+của từng benchmark family và metric. Báo cáo này tập trung làm sáng tỏ những
+điều kiện đó.
 
 \section{Phát biểu bài toán}
 \label{sec:problem}
 
-Cho $G=(V,E)$ là một lưới $8$-connected với width $W$ và height $H$. Mỗi đỉnh
-$(x,y)\in V$ hoặc là free cell, hoặc bị obstacle chiếm; start $s$ và goal $g$
-là các free cell. Tọa độ theo quy ước $(x,y)=(\text{cột},\text{hàng})$, gốc
-tọa độ ở góc trên bên trái. Một path là một dãy
+Cho $G=(V,E)$ là một lưới $8$-connected có width $W$ và height $H$. Mỗi đỉnh
+$(x,y)\in V$ có thể là free cell hoặc bị obstacle chiếm chỗ; điểm xuất phát
+$s$ (start) và điểm đích $g$ (goal) là các free cell. Tọa độ tuân theo quy ước
+$(x,y)=(\text{cột},\text{hàng})$, với gốc tọa độ tại góc trên bên trái. Một
+path là dãy các đỉnh
 \begin{equation}
   P=(p_0,p_1,\ldots,p_k), \qquad p_0=s,\quad p_k=g,
 \end{equation}
-trong đó mọi đỉnh đều free và mọi cặp liên tiếp là một move hợp lệ. Các bước
-ngang/dọc có chi phí $1$, các bước chéo có chi phí $\sqrt{2}$. Cost của path
-là
+trong đó mọi đỉnh đều là free cell và mỗi cặp đỉnh liên tiếp tạo thành một
+bước di chuyển hợp lệ. Các bước ngang/dọc có chi phí $1$, còn các bước chéo có
+chi phí $\sqrt{2}$. Tổng cost của path được tính bằng
 \begin{equation}
   L(P)=\sum_{i=0}^{k-1} c(p_i,p_{i+1}),
   \label{eq:cost}
 \end{equation}
-và mục tiêu là tìm một path hợp lệ tối thiểu hóa $L(P)$. Nếu $g$ không thể
-đến được, thuật toán phải báo failure thay vì ném exception.
+và mục tiêu là tìm một path hợp lệ có $L(P)$ nhỏ nhất. Nếu không thể đi tới
+$g$, thuật toán phải báo thất bại thay vì phát sinh exception.
 
 \paragraph{No corner cutting.}
-Một bước chéo $(dx,dy)$ với $|dx|=|dy|=1$ chỉ hợp lệ nếu cell đích
-$(x+dx,y+dy)$ và cả hai cell kề cạnh $(x+dx,y)$ và $(x,y+dy)$ đều free. Quy
-tắc này là một phần của định nghĩa benchmark, không phải chỉ là lựa chọn khi
-cài đặt. Cột \texttt{optimal\_distance} của file MovingAI scenario được sinh
-bằng đúng movement model này; bật corner cutting sẽ thay đổi optimal cost và
-làm so sánh mất hiệu lực. Vì vậy mọi kết quả chính của dự án đều tắt corner
-cutting.
+Một bước chéo $(dx,dy)$ với $|dx|=|dy|=1$ chỉ hợp lệ khi ô đích
+$(x+dx,y+dy)$ cùng cả hai ô kề cạnh $(x+dx,y)$ và $(x,y+dy)$ đều là free
+cell. Quy tắc này là một phần trong định nghĩa của benchmark chứ không đơn
+thuần là lựa chọn cài đặt. Cột \texttt{optimal\_distance} trong file MovingAI
+scenario được sinh ra theo đúng movement model này; nếu bật corner cutting,
+optimal cost sẽ thay đổi và làm phép so sánh mất tính hợp lệ. Vì vậy, mọi kết
+quả chính trong dự án đều tắt corner cutting.
 
 \paragraph{Any-angle path.}
-Theta$^*$ thay đổi search space thay vì movement model. Giữa hai waypoint
-liên tiếp, nó có thể đi theo một đoạn thẳng không cần là một bước 8-neighbour
-đơn lẻ, miễn là đoạn đó có line of sight (LOS) và không đi qua obstacle.
-Trong quy ước no-corner-cutting chặt chẽ được dùng ở đây, việc chạm vào góc
-của một obstacle cell cũng làm đoạn thẳng không hợp lệ. Do đó, một path của
-Theta$^*$ không còn là một dãy cell bước đơn lẻ, nhưng vẫn được đánh giá bằng
-cùng công thức path cost giữa các waypoint.
+Thay vì thay đổi movement model, Theta$^*$ thay đổi chính search space. Giữa
+hai waypoint liên tiếp, thuật toán có thể nối bằng một đoạn thẳng không cần
+nằm gọn trong bước 8-neighbour đơn lẻ, miễn là đoạn đó có line of sight (LOS)
+và không cắt qua obstacle. Theo quy ước no-corner-cutting chặt chẽ được áp
+dụng ở đây, việc chạm vào góc của một obstacle cell cũng làm đoạn thẳng mất
+tính hợp lệ. Do đó, path của Theta$^*$ không còn là chuỗi ô liền kề từng bước
+một, nhưng vẫn được đánh giá bằng cùng công thức path cost giữa các waypoint.
 
 \section{Vì sao bài toán khó}
 \label{sec:difficulty}
 
-Với một cặp start--goal duy nhất trên grid graph có trọng số không âm, bài
-toán shortest path nằm trong $\mathbf{P}$: Dijkstra và A$^*$ giải trong
-$O(|E|\log|V|)$ thời gian. Điểm khó thú vị không nằm ở độ phức tạp tiệm cận
-của graph search, mà ở sự kết hợp của ba vấn đề.
+Với một cặp start--goal trên grid graph có trọng số không âm, bài toán
+shortest path thuộc lớp $\mathbf{P}$: Dijkstra và A$^*$ đều giải được trong
+thời gian $O(|E|\log|V|)$. Tuy nhiên, thách thức thực sự không nằm ở độ phức
+tạp tiệm cận của graph search mà nằm ở sự giao thoa của ba vấn đề.
 
-Thứ nhất, A$^*$ cần một heuristic vừa admissible vừa consistent để mỗi node
-chỉ bị mở rộng tối đa một lần và vẫn trả về optimal path. Trên lưới
-8-connected, octile distance là lựa chọn tự nhiên, nhưng cả heuristic và
-neighbour generator đều phải tuân thủ quy tắc no-corner-cutting. Thứ hai,
-Theta$^*$ làm việc trong một search space lớn hơn, có góc liên tục. LOS test
-của nó là một predicate hình học, chất lượng phụ thuộc vào cách predicate này
-diễn giải góc obstacle, và thuật toán không có global optimality guarantee
-trong không gian any-angle tổng quát. Thứ ba, ACO là một phương pháp
-stochastic, population-based, không có optimality guarantee. Chất lượng của
-nó phụ thuộc vào heuristic information, pheromone schedule, số ant và time
-budget. Một heuristic ACO thuần túy hoạt động tốt trên path ngắn có thể gần
-như mất tính scale trên lưới $512\times512$, nơi khoảng cách đến goal lên
-đến hàng trăm cell.
+Thứ nhất, A$^*$ cần một heuristic vừa admissible vừa consistent để đảm bảo mỗi
+node chỉ được mở rộng tối đa một lần mà vẫn thu được optimal path. Trên lưới
+8-connected, octile distance là lựa chọn tự nhiên, song cả heuristic lẫn hàm
+sinh neighbour đều phải tuân thủ nghiêm ngặt quy tắc no-corner-cutting. Thứ
+hai, Theta$^*$ hoạt động trên một search space rộng hơn với góc liên tục. LOS
+test của nó là một predicate hình học: chất lượng lời giải phụ thuộc vào cách
+predicate này xử lý góc của obstacle, và thuật toán không có global optimality
+guarantee trong không gian any-angle tổng quát. Thứ ba, ACO là phương pháp
+stochastic dựa trên quần thể (population-based) và không đảm bảo tính tối ưu.
+Chất lượng lời giải phụ thuộc mạnh vào heuristic information, lịch cập nhật
+pheromone, số lượng ant và time budget. Một heuristic ACO thuần túy vốn hoạt
+động ổn trên các path ngắn có thể mất khả năng mở rộng (scale) trên lưới
+$512\times512$, nơi khoảng cách đến goal lên tới hàng trăm ô.
 
-Chính những khác biệt này khiến một benchmark có kiểm soát phải báo cáo riêng
-\emph{path cost và optimality gap}, \emph{runtime}, \emph{expanded nodes hoặc
-evaluations}, \emph{success rate}, và \emph{memory}. Chúng đo các thuộc tính
-khác nhau và không thể gộp thành một điểm số duy nhất.
+Chính những khác biệt đó đòi hỏi một benchmark có kiểm soát phải báo cáo tách
+biệt \emph{path cost và optimality gap}, \emph{runtime}, \emph{expanded nodes
+hoặc evaluations}, \emph{success rate}, và \emph{memory}. Mỗi nhóm đại lượng
+đo lường một khía cạnh riêng biệt và không thể gộp chung thành một điểm số duy
+nhất.
 
 \section{Phạm vi, dữ liệu và đóng góp}
 \label{sec:contributions}
 
-Dự án bao gồm bốn thuật toán: A$^*$ với octile heuristic, Theta$^*$ với
-supercover LOS, JPS với các quy tắc forced-neighbour cho movement model
-no-corner-cutting, và ACO với cập nhật pheromone theo best-so-far. Một biến
-thể informed ACO bổ sung thay heuristic nghịch đảo khoảng cách bằng
-excess-cost potential lấy từ octile distance hoặc từ Dijkstra cost-to-go
-table. Biến thể sau là phần mở rộng hybrid A$^*$--ACO của dự án; nó được báo
-cáo tách biệt với pure metaheuristic.
+Dự án cài đặt bốn thuật toán chính: A$^*$ với octile heuristic, Theta$^*$ với
+supercover LOS, JPS với bộ quy tắc forced-neighbour cho movement model
+no-corner-cutting, và ACO với cơ chế cập nhật pheromone theo best-so-far. Bên
+cạnh đó, biến thể informed ACO thay heuristic nghịch đảo khoảng cách bằng
+excess-cost potential lấy từ octile distance hoặc từ bảng Dijkstra cost-to-go.
+Biến thể dùng Dijkstra là phần mở rộng hybrid A$^*$--ACO của dự án và được báo
+cáo tách biệt hoàn toàn với pure metaheuristic.
 
-Benchmark dùng bảy bản đồ MovingAI $512\times512$ thuộc hai map family (room
-và maze), với 10 scenario được lấy mẫu trên mỗi bản đồ và tổng cộng 70
-scenario. ACO được chạy với 30 seed độc lập cho mỗi scenario và budget 500\,ms
-cho mỗi run. Phần cài đặt là pure Python (chỉ dùng standard library), thuận
-tiện cho tính portable nhưng khiến runtime comparison phụ thuộc vào Python
-interpreter và chất lượng cài đặt; vì vậy báo cáo cũng báo cáo các đại lượng
-độc lập với ngôn ngữ như expanded nodes và scanned cells.
+Bộ benchmark sử dụng bảy bản đồ MovingAI kích thước $512\times512$ thuộc hai
+map family (room và maze), mỗi bản đồ lấy mẫu 10 scenario (tổng cộng 70
+scenario). ACO được chạy với 30 seed độc lập trên mỗi scenario và time budget
+500\,ms cho mỗi lần chạy. Toàn bộ mã nguồn được viết bằng Python thuần (chỉ
+dùng standard library). Cách tiếp cận này giúp dễ triển khai và tái lập, nhưng
+khiến phép so sánh runtime chịu ảnh hưởng từ Python interpreter cũng như chất
+lượng cài đặt; do đó, báo cáo đồng thời trình bày các đại lượng độc lập với
+ngôn ngữ như expanded nodes và scanned cells.
 
-Các đóng góp chính gồm:
+Các đóng góp chính của báo cáo bao gồm:
 \begin{enumerate}
-  \item một formal problem model và một legal-path contract thống nhất cho mọi
-        thuật toán;
-  \item cài đặt A$^*$, Theta$^*$, JPS, ACO và informed ACO extension, được
-        kiểm chứng bởi 145 unit test và bởi 70/70 kết quả khớp với reference
-        optimum của MovingAI cho A$^*$ và JPS;
-  \item một benchmark protocol với tuning split và reporting split rõ ràng,
-        seed có thể tái lập, tóm tắt median/IQR, paired Wilcoxon test và
-        paired success test;
-  \item phân tích các vấn đề line-of-sight, no-corner-cutting và
-        scale-dependence dễ bị bỏ qua trong một so sánh bề nổi; và
-  \item một bộ bảng và tám figure có thể tái tạo, được sinh từ các file CSV
-        curated.
+  \item xây dựng một formal problem model và legal-path contract thống nhất
+        cho mọi thuật toán;
+  \item cài đặt A$^*$, Theta$^*$, JPS, ACO cùng phần mở rộng informed ACO,
+        được kiểm chứng bằng 145 unit test và kết quả khớp 70/70 với
+        reference optimum của MovingAI cho A$^*$ và JPS;
+  \item thiết lập một benchmark protocol rõ ràng với tập tuning và tập
+        reporting tách biệt, seed có thể tái lập, thống kê mô tả bằng
+        median/IQR cùng paired Wilcoxon test và paired success test;
+  \item phân tích các vấn đề line-of-sight, no-corner-cutting và sự phụ thuộc
+        vào quy mô lưới (scale-dependence) dễ bị bỏ qua trong các phép so sánh
+        bề nổi; và
+  \item cung cấp bộ bảng biểu và tám figure có thể tái tạo trực tiếp từ các
+        file CSV curated.
 \end{enumerate}
 
-Báo cáo chủ động giữ các thuật ngữ tiếng Anh chuyên ngành (A$^*$, Theta$^*$,
-JPS, LOS, pheromone, optimality gap, và tương tự) thay vì tạo ra các cách dịch
-khiên cưỡng. Cách dùng thuật ngữ này gắn với đề bài và với tài liệu tham khảo.
+Báo cáo chủ động giữ nguyên các thuật ngữ chuyên ngành tiếng Anh (như A$^*$,
+Theta$^*$, JPS, LOS, pheromone, optimality gap,...) để bảo toàn ngữ nghĩa và
+thống nhất với tài liệu tham khảo.
 
 \section{Cấu trúc báo cáo}
 Chương~\ref{chap:background} trình bày các thuật toán và tính chất lý thuyết.

@@ -3,21 +3,24 @@
 
 Báo cáo này so sánh hai nhóm phương pháp cho bài toán shortest path trên lưới
 8-connected: heuristic search tối ưu (A$^*$, Theta$^*$, JPS) và Ant Colony
-Optimization (ACO). Tất cả các phương pháp dùng cùng movement model: bước
-ngang/dọc có chi phí $1$, bước chéo có chi phí $\sqrt{2}$, và không cho phép
-corner cutting. Benchmark gồm bảy bản đồ MovingAI kích thước $512\times512$
-thuộc hai map family (room và maze) và 70 scenario; ACO được chạy với 30 seed
-mỗi scenario và budget 500\,ms. A$^*$ và JPS khớp reference optimum trên
-70/70 scenario. JPS mở rộng trung vị 514.5 node so với 51{,}902.5 của A$^*$
-và nhanh hơn trên mọi scenario, với median per-scenario speedup là 16.63.
-Theta$^*$ trả lại any-angle path ngắn hơn trong 60/70 scenario (median
-optimality gap $-4.53\%$), nhưng LOS test làm nó chậm hơn và không có global
-optimality guarantee. ACO naive với heuristic nghịch đảo khoảng cách mặc định
-chỉ giải được 30/2{,}100 run (1.4\%). Biến thể hybrid informed dùng Dijkstra
-cost-to-go potential và $\beta=8$ giải được 98.6\% run, median gap 0.24\%,
-đổi lại tốn 2\,MiB cho mảng potential. Các kết quả ủng hộ cách diễn giải
-theo từng map family, phù hợp với No Free Lunch theorem: JPS là lựa chọn mạnh
-nhất cho exact grid shortest path, Theta$^*$ đánh đổi optimality và runtime
-để lấy any-angle path mượt hơn, còn ACO chỉ cạnh tranh khi được cung cấp một
-cost-to-go heuristic mạnh. Mọi bảng và hình đều được tái tạo từ các file CSV
+Optimization (ACO). Tất cả các phương pháp đều sử dụng chung movement model:
+bước ngang/dọc có chi phí $1$, bước chéo có chi phí $\sqrt{2}$, và không cho
+phép corner cutting. Bộ benchmark gồm bảy bản đồ MovingAI kích thước
+$512\times512$ thuộc hai map family (room và maze) với tổng cộng 70 scenario;
+ACO được chạy với 30 seed mỗi scenario và budget 500\,ms. Kết quả cho thấy
+A$^*$ và JPS đều đạt đúng reference optimum trên cả 70/70 scenario. Trong đó,
+JPS chỉ mở rộng trung vị 514.5 node so với 51{,}902.5 của A$^*$ và nhanh hơn
+trên mọi scenario, với median per-scenario speedup đạt 16.63. Theta$^*$ tìm
+được any-angle path ngắn hơn ở 60/70 scenario (median optimality gap
+$-4.53\%$), nhưng chi phí kiểm tra line of sight (LOS) khiến thuật toán chậm hơn
+và không có đảm bảo tối ưu toàn cục (global optimality guarantee). Với ACO, biến
+thể naive dùng heuristic nghịch đảo khoảng cách mặc định chỉ giải được
+30/2{,}100 lần chạy (1.4\%). Ngược lại, biến thể hybrid informed sử dụng
+Dijkstra cost-to-go potential cùng $\beta=8$ giải thành công 98.6\% số lần chạy
+với median gap 0.24\%, đổi lại tốn khoảng 2\,MiB bộ nhớ cho mảng potential.
+Nhìn chung, kết quả ủng hộ việc diễn giải hiệu năng theo từng map family, phù
+hợp với No Free Lunch theorem: JPS là lựa chọn mạnh nhất cho exact grid
+shortest path, Theta$^*$ đánh đổi optimality và runtime để tạo ra any-angle
+path mượt hơn, còn ACO chỉ cạnh tranh khi được cung cấp một cost-to-go
+heuristic đủ mạnh. Mọi bảng biểu và hình vẽ đều có thể tái tạo từ các file CSV
 curated đi kèm báo cáo.

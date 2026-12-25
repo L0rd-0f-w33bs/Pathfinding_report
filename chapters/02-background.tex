@@ -1,20 +1,22 @@
 \chapter{Cơ sở lý thuyết và phân tích thuật toán}
 \label{chap:background}
 
-Chương này điểm lại bốn thuật toán, các bảo đảm của chúng và những phân tích
-mà đề bài yêu cầu. Trọng tâm là các tính chất mà chương thực nghiệm sẽ kiểm
-tra: heuristic admissible và consistent, điều kiện tối ưu, các giả định cấu
-trúc của JPS, và bản chất xác suất của ACO.
+Chương này trình bày cơ sở lý thuyết của bốn thuật toán, các tính chất được
+đảm bảo cũng như những phân tích theo yêu cầu của đề bài. Trọng tâm là các
+đặc tính sẽ được kiểm chứng trong chương thực nghiệm: tính admissible và
+consistent của heuristic, điều kiện tối ưu, các giả định cấu trúc của JPS, và
+bản chất xác suất của ACO.
 
 \section{\texorpdfstring{Heuristic search với A$^*$}{Heuristic search với A*}}
 \label{sec:astar}
 
-A$^*$ là một thuật toán graph search có thông tin. Với mỗi node $v$, nó lưu
-cost của path tốt nhất đã biết $g(v)$ và priority $f(v)=g(v)+h(v)$, trong đó
-$h(v)$ ước lượng cost từ $v$ đến goal. Open list là một min-heap; closed set
-ghi lại các node đã được expanded. Phần cài đặt dùng lazy deletion: một entry
-cũ trên heap bị bỏ qua khi được pop, và tie-break ưu tiên $h$ nhỏ hơn khi $f$
-bằng nhau. Tie-break không làm thay đổi optimality, nhưng thường giảm số
+A$^*$ là thuật toán graph search có thông tin. Với mỗi node $v$, thuật toán
+lưu cost của path tốt nhất hiện biết $g(v)$ và độ ưu tiên $f(v)=g(v)+h(v)$,
+trong đó $h(v)$ ước lượng chi phí từ $v$ đến goal. Open list được tổ chức
+dạng min-heap, còn closed set lưu các node đã được expanded. Bản cài đặt áp
+dụng kỹ thuật lazy deletion: các phần tử cũ trên heap sẽ bị bỏ qua khi pop ra,
+đồng thời tie-break ưu tiên $h$ nhỏ hơn khi giá trị $f$ bằng nhau. Cách
+tie-break này không ảnh hưởng đến optimality nhưng thường giúp giảm đáng kể số
 expanded node.
 
 \begin{algorithm}[htbp]
@@ -44,16 +46,16 @@ expanded node.
 
 \subsection{Admissibility và consistency}
 
-Với một displacement $(dx,dy)$ trên lưới 8-connected, đặt
-$m=\min(|dx|,|dy|)$ và $M=\max(|dx|,|dy|)$. Octile distance là
+Với độ lệch tọa độ $(dx,dy)$ trên lưới 8-connected, đặt $m=\min(|dx|,|dy|)$
+và $M=\max(|dx|,|dy|)$. Khi đó, octile distance được định nghĩa là
 \begin{equation}
   h_{\mathrm{octile}}(dx,dy)=M+(\sqrt{2}-1)m
   \label{eq:octile}
 \end{equation}
-Trong một lưới không có obstacle, cách rẻ nhất để đi hết displacement dùng $m$
-bước diagonal và $M-m$ bước straight, nên cost là đúng
-$M-m+\sqrt{2}m = M+(\sqrt{2}-1)m$. Obstacle chỉ có thể làm true cost còn lại
-tăng lên.
+Trên lưới không có obstacle, cách di chuyển rẻ nhất giữa hai ô dùng $m$ bước
+diagonal và $M-m$ bước straight, cho tổng chi phí đúng bằng
+$M-m+\sqrt{2}m = M+(\sqrt{2}-1)m$. Sự xuất hiện của obstacle chỉ có thể làm
+chi phí thực tế còn lại tăng lên.
 
 \begin{proposition}[Admissibility]
 \label{prop:admissible}
@@ -80,40 +82,40 @@ có obstacle, nên nó thỏa triangle inequality dọc theo cạnh $(u,v)$. Do 
 $h(u)\le c(u,v)+h(v)$ và, theo đối xứng, $h(v)\le c(u,v)+h(u)$.
 \end{proof}
 
-Consistency kéo theo rằng khi một node được pop khỏi open list, $g$-value của
-nó là final; mỗi node do đó bị expanded tối đa một lần. Với heuristic
-admissible và consistent, A$^*$ trả về một optimal grid path ngay tại lần pop
-đầu tiên của goal. Đây cũng là lý do vì sao \textsc{closed} set an toàn
-trong phần cài đặt.
+Từ tính consistency suy ra rằng khi một node được pop khỏi open list, giá trị
+$g$ của nó đã là cuối cùng; do đó mỗi node chỉ bị expanded tối đa một lần.
+Với heuristic vừa admissible vừa consistent, A$^*$ đảm bảo trả về optimal
+grid path ngay tại lần đầu goal được pop khỏi heap. Đây cũng là cơ sở lý
+thuyết cho phép sử dụng \textsc{closed} set an toàn trong bản cài đặt.
 
 \subsection{Độ phức tạp}
 
-Với binary heap, thời gian chạy là $O(|E|\log|V|)$ và bộ nhớ là $O(|V|)$ cho
-distance table, parent table, closed set và open list. Trong dự án, mỗi node
-có tối đa tám cạnh đi ra nên constant factor nhỏ; chi phí chính trong Python
-là overhead của heap và hash table trên các open set lớn.
-Chương~\ref{chap:results} đo các chi phí này trên các bản đồ
-$512\times512$.
+Khi cài đặt open list bằng binary heap, thời gian chạy là $O(|E|\log|V|)$ và
+bộ nhớ cần dùng là $O(|V|)$ cho bảng distance, bảng parent, closed set và open
+list. Trong dự án này, mỗi node có tối đa tám cạnh ra nên constant factor khá
+nhỏ; chi phí thực tế trong Python chủ yếu đến từ overhead của heap và hash
+table khi open set lớn. Chương~\ref{chap:results} sẽ định lượng các chi phí
+này trên các bản đồ $512\times512$.
 
 \section{\texorpdfstring{Theta$^*$ và line of sight}{Theta* và line of sight}}
 \label{sec:theta}
 
-Theta$^*$ mở rộng A$^*$ bằng các any-angle path segment. Khi expanding node
-$u$ với parent $p=\text{parent}(u)$, nó xét hai alternative cho một neighbour
-hợp lệ $v$:
+Theta$^*$ mở rộng A$^*$ bằng cách cho phép các đoạn any-angle path segment.
+Khi expand node $u$ có parent $p=\text{parent}(u)$, thuật toán xét hai phương
+án cho mỗi neighbour hợp lệ $v$:
 \begin{itemize}
-  \item \textbf{PATH 1 (grid step):} $u\to v$, với cost
+  \item \textbf{PATH 1 (grid step):} đi qua $u\to v$, với cost
         $g(u)+c(u,v)$;
-  \item \textbf{PATH 2 (shortcut):} $p\to v$, nếu có line of sight giữa
-        $p$ và $v$, với cost $g(p)+c(p,v)$.
+  \item \textbf{PATH 2 (shortcut):} đi thẳng $p\to v$ nếu tồn tại line of
+        sight giữa $p$ và $v$, với cost $g(p)+c(p,v)$.
 \end{itemize}
-Alternative rẻ hơn sẽ cập nhật $g(v)$ và parent pointer. Heuristic được cố
-định là Euclidean distance: nó admissible trong any-angle space nhưng yếu
-hơn octile distance trên lưới, nên Theta$^*$ có thể expand nhiều node hơn
-A$^*$ ngay cả trước khi tính chi phí LOS. Phần cài đặt chủ động không nhận
-grid heuristic override: octile distance có thể overestimate một path được
-phép đi thẳng giữa các cell và do đó không admissible cho any-angle search
-space.
+Phương án rẻ hơn sẽ được chọn để cập nhật $g(v)$ và con trỏ parent. Heuristic
+luôn cố định là Euclidean distance: khoảng cách này admissible trong
+any-angle space nhưng yếu hơn octile distance trên lưới, nên Theta$^*$ có thể
+expand nhiều node hơn A$^*$ ngay cả trước khi tính đến chi phí kiểm tra LOS.
+Bản cài đặt chủ động không cho phép ghi đè bằng grid heuristic, bởi octile
+distance có thể đánh giá cao quá mức (overestimate) một any-angle path đi
+thẳng giữa hai ô và do đó mất tính admissible.
 
 \begin{algorithm}[htbp]
 \caption{Theta$^*$ với supercover line of sight}
@@ -122,7 +124,8 @@ space.
 \Require grid $G$, start $s$, goal $g$
 \Ensure path tốt nhất tìm được bởi any-angle search
 \State $\textsc{open}\gets\{(h_{\mathrm{euclid}}(s),s)\}$;\quad
-       $g(s)\gets0$;\quad $\textsc{closed}\gets\varnothing$
+       $g(s)\gets0$;\quad $\text{parent}(s)\gets s$;\quad
+       $\textsc{closed}\gets\varnothing$
 \While{$\textsc{open}$ không rỗng}
   \State $u\gets\textsc{extract-min}(\textsc{open})$
   \If{$u=g$} \Return $\textsc{reconstruct}(g)$ \EndIf
@@ -147,44 +150,46 @@ space.
 
 \subsection{Supercover line of sight}
 
-LOS predicate là phần tinh tế nhất của phần cài đặt. Dự án dùng bốn quy tắc:
+LOS predicate là thành phần tinh tế nhất trong bản cài đặt. Dự án áp dụng
+bốn quy tắc:
 \begin{enumerate}
-  \item cả hai endpoint phải free;
-  \item mọi cell mà đoạn thẳng đi qua hoặc chạm vào phải free;
-  \item chạm vào corner của một obstacle cell làm LOS không hợp lệ (lựa chọn
+  \item cả hai đầu mút (endpoint) đều phải là free cell;
+  \item mọi ô mà đoạn thẳng đi qua hoặc chạm vào đều phải là free cell;
+  \item việc chạm vào góc của một obstacle cell làm LOS không hợp lệ (lựa chọn
         bảo thủ);
-  \item đi qua giao điểm của bốn free cell là hợp lệ.
+  \item việc đi qua giao điểm chung của bốn free cell là hợp lệ.
 \end{enumerate}
-Quy tắc~3 quan trọng đối với unit diagonal step: một bước diagonal luôn đi qua
-giao điểm của bốn cell, nên nếu từ chối mọi corner thì mọi diagonal edge đều bị
-loại và Theta$^*$ âm thầm suy biến thành four-connected search. Phần cài đặt
-vì vậy kiểm tra xem corner bị chạm có thuộc một \emph{obstacle} cell hay không,
-chứ không chỉ kiểm tra xem có corner hay không. LOS check có độ phức tạp
-$O(L)$ theo chiều dài đoạn thẳng; vì nó được gọi cho mỗi neighbour của mỗi
-expanded node, chi phí này có thể chi phối search time ngay cả khi số expanded
-node tương đương A$^*$.
+Quy tắc~3 đặc biệt quan trọng đối với bước chéo đơn vị: mỗi bước diagonal
+luôn đi qua giao điểm của bốn ô, nên nếu từ chối mọi giao điểm góc thì toàn
+bộ cạnh diagonal sẽ bị loại và Theta$^*$ âm thầm suy biến thành tìm kiếm
+four-connected. Do đó, bản cài đặt kiểm tra xem góc bị chạm có thuộc một
+\emph{obstacle} cell hay không, thay vì bác bỏ mọi góc. Một phép kiểm tra LOS
+có độ phức tạp $O(L)$ theo chiều dài đoạn thẳng; vì được gọi cho từng
+neighbour của mỗi node được expanded, chi phí này có thể chi phối tổng thời
+gian tìm kiếm ngay cả khi số expanded node tương đương A$^*$.
 
 \subsection{Tính tối ưu và counterexample với LOS bảo thủ}
 
-Theta$^*$ nói chung không bảo đảm một any-angle path tối ưu toàn cục. Nó chỉ
-xét shortcut từ parent của node hiện tại đến các neighbour, và nó đóng node mà
-không mở lại; một route ngắn hơn cần cấu trúc shortcut khác có thể bị bỏ qua.
-Movement model no-corner-cutting chặt chẽ của dự án thêm một mơ hồ thứ hai,
-thuộc riêng mô hình: một LOS thuần hình học sẽ chấp nhận một diagonal segment
-chạm corner obstacle, trong khi quy tắc supercover bảo thủ từ chối nó.
+Nhìn chung, Theta$^*$ không đảm bảo tìm được any-angle path tối ưu toàn cục.
+Thuật toán chỉ xét đường tắt từ parent của node hiện tại tới các neighbour và
+đóng node mà không mở lại, nên một đường đi ngắn hơn đòi hỏi cấu trúc đường
+tắt khác có thể bị bỏ qua. Hơn nữa, movement model no-corner-cutting chặt chẽ
+của dự án tạo thêm một ranh giới thứ hai: LOS thuần hình học sẽ chấp nhận
+đoạn chéo chạm góc obstacle, trong khi quy tắc supercover bảo thủ từ chối nó.
 
-Hình~\ref{fig:theta} cho thấy instance nhỏ nhất của sự mơ hồ này. Start là
-$(1,0)$, goal là $(0,1)$, và cell $(0,0)$ bị blocked. Đoạn thẳng từ $s$ đến
-$g$ có độ dài $\sqrt{2}$ nhưng đi đúng qua corner của blocked cell. Supercover
-LOS do đó từ chối nó, và Theta$^*$ trả về path hợp lệ gồm hai bước qua
-$(1,1)$ với cost $2$. Theo movement model của dự án, blue path là optimum
-đúng; red dashed segment là optimum của một mô hình nới lỏng cho phép corner
-shortcut. Ví dụ này không phải là bug trong implementation. Nó là
-counterexample cụ thể của dự án cho tuyên bố chung ``Theta$^*$ tối ưu trong
-any-angle space'': câu trả lời phụ thuộc vào quy tắc LOS, và quy tắc bảo thủ
-chủ động đánh đổi relaxed optimality đó để lấy path hợp lệ theo
-no-corner-cutting. Giới hạn chung của PATH1/PATH2 cũng có nghĩa rằng ngay cả
-với LOS ít bảo thủ hơn, Theta$^*$ vẫn không có global optimality guarantee.
+Hình~\ref{fig:theta} minh họa trường hợp nhỏ nhất của ranh giới này. Start
+nằm tại $(1,0)$, goal tại $(0,1)$, và ô $(0,0)$ bị chặn. Đoạn thẳng nối trực
+tiếp $s$ đến $g$ dài $\sqrt{2}$ nhưng đi đúng qua góc của ô bị chặn. Vì vậy,
+supercover LOS từ chối đoạn này, và Theta$^*$ trả về path hợp lệ gồm hai bước
+qua $(1,1)$ với cost bằng $2$. Theo movement model của dự án, đường màu xanh
+mới là optimum đúng; đoạn đỏ nét đứt là optimum của một mô hình nới lỏng hơn
+có cho phép đi sượt qua góc. Ví dụ này không phải lỗi (bug) trong bản cài đặt,
+mà là counterexample cụ thể cho nhận định chung rằng ``Theta$^*$ tối ưu trong
+any-angle space'': kết quả tối ưu phụ thuộc vào định nghĩa LOS, và quy tắc bảo
+thủ chấp nhận đánh đổi relaxed optimality để đảm bảo path luôn hợp lệ dưới
+no-corner-cutting. Mặt khác, ngay cả khi dùng LOS ít bảo thủ hơn, giới hạn
+của quy tắc PATH1/PATH2 vẫn khiến Theta$^*$ không có global optimality
+guarantee.
 
 \begin{figure}[!ht]
   \centering
@@ -271,43 +276,46 @@ $512\times512$.
 
 \subsection{Tính tối ưu và độ phức tạp}
 
-Chứng minh chuẩn biến một optimal path bất kỳ thành một canonical optimal path
-bằng cách đổi thứ tự diagonal-first và loại bỏ các turn không cần thiết. Mọi
-turn của canonical path đều là jump point, nên jump-point graph chứa một
-optimal path có cùng cost. Nếu pruning rules đầy đủ và heuristic admissible,
-consistent, A$^*$ trên đồ thị đó trả về optimal path. Các điều kiện phá vỡ lập
-luận này chính là các edge case được liệt kê trong tài liệu dự án: quy tắc
-corner-cutting không nhất quán, thiếu forced diagonal, edge cost không đồng
-nhất, và heuristic không admissible.
+Chứng minh chuẩn chuyển đổi một optimal path bất kỳ thành canonical optimal
+path bằng cách sắp xếp lại các bước diagonal đi trước và loại bỏ các chỗ rẽ
+không cần thiết. Mọi điểm rẽ trên canonical path đều là jump point, do đó
+jump-point graph vẫn chứa một optimal path có cùng chi phí. Khi các quy tắc
+pruning đầy đủ và heuristic vừa admissible vừa consistent, A$^*$ chạy trên đồ
+thị này sẽ trả về optimal path. Những yếu tố có thể phá vỡ lập luận này
+chính là các edge case được nêu trong tài liệu dự án: quy tắc corner-cutting
+thiếu nhất quán, bỏ sót forced diagonal, chi phí cạnh không đồng nhất, hoặc
+heuristic không admissible.
 
-Gọi $|V_J|\le|V|$ là số jump point được sinh và $C_{\text{scan}}$ là tổng số
-grid cell được phép jump kiểm tra. JPS dùng
-$O(|V_J|\log|V_J|+C_{\text{scan}})$ thời gian và $O(|V_J|)$ bộ nhớ, ngoài
-phần lưới. Worst case là $O(|E|\log|V|)$, bằng A$^*$, khi hầu hết mọi cell đều
-là jump point. Trên các bản đồ có cấu trúc, $|V_J|\ll|V|$, và đây là nguồn của
-những mức giảm lớn được báo cáo ở Chương~\ref{chap:results}. Phần cài đặt cũng
-hỗ trợ một online jump cache tùy chọn; ablation ở
-Mục~\ref{sec:results-jps} cho thấy cache giảm scanned cell nhưng làm tăng
-runtime trong Python, nên nó bị tắt theo mặc định.
+Gọi $|V_J|\le|V|$ là số jump point được sinh ra và $C_{\text{scan}}$ là tổng
+số ô lưới được phép jump kiểm tra. JPS tiêu tốn thời gian
+$O(|V_J|\log|V_J|+C_{\text{scan}})$ và bộ nhớ $O(|V_J|)$ ngoài bộ nhớ lưu
+lưới. Trong trường hợp xấu nhất (khi hầu hết mọi ô đều là jump point), độ phức
+tạp là $O(|E|\log|V|)$, ngang bằng A$^*$. Ngược lại, trên các bản đồ có cấu
+trúc, $|V_J|\ll|V|$, tạo nên mức cắt giảm rất lớn được trình bày tại
+Chương~\ref{chap:results}. Bản cài đặt còn hỗ trợ tùy chọn online jump cache;
+tuy nhiên, kết quả ablation ở Mục~\ref{sec:results-jps} cho thấy cache tuy
+giảm số ô phải quét nhưng lại làm tăng runtime trong Python, nên mặc định vẫn
+được tắt.
 
 \section{Ant Colony Optimization}
 \label{sec:aco}
 
-ACO xây dựng path một cách stochastic. Mỗi ant bắt đầu tại $s$ và lặp lại việc
-chọn một neighbour $v$ chưa ghé thăm, hợp lệ, của cell hiện tại $u$ với xác
-suất tỉ lệ với
+ACO xây dựng lời giải theo cơ chế stochastic. Mỗi ant bắt đầu từ $s$ và lần
+lượt chọn một neighbour hợp lệ $v$ chưa từng ghé thăm của ô hiện tại $u$ với
+xác suất tỉ lệ với
 \begin{equation}
   p(u\to v)\ \propto\ \tau_{uv}^{\alpha}\,\eta_{uv}^{\beta},
   \label{eq:aco-prob}
 \end{equation}
-trong đó $\tau_{uv}$ là pheromone trên directed edge và $\eta_{uv}$ là
+trong đó $\tau_{uv}$ là lượng pheromone trên directed edge và $\eta_{uv}$ là
 heuristic information. Biến thể naive của dự án dùng
 $\eta_{uv}=1/(1+d(v,g))$, với $d$ là octile distance từ $v$ đến goal. Sau khi
-tất cả ant trong một vòng hoàn thành path, pheromone bay hơi và được deposit
-dọc theo best-so-far path. Phần cài đặt lưu pheromone thưa, áp dụng bay hơi
-lazy thông qua một global decay factor, và deposit best path sau mỗi vòng.
-Cycle được ngăn bằng cách cấm ghé lại cell trong path của một ant; ant gặp
-dead end sẽ fail và không đóng góp evaluation.
+tất cả ant hoàn thành lượt đi trong một vòng lặp, pheromone sẽ bay hơi và được
+tăng cường (deposit) dọc theo best-so-far path. Bản cài đặt lưu pheromone dưới
+dạng thưa (sparse), áp dụng bay hơi lazy thông qua hệ số suy giảm toàn cục, và
+chỉ deposit trên best path sau mỗi vòng. Chu trình (cycle) được ngăn bằng cách
+cấm ant đi lại ô đã nằm trên đường đi của chính nó; những ant đi vào ngõ cụt
+sẽ thất bại và không được tính vào số evaluation.
 
 \begin{algorithm}[htbp]
 \caption{ACO cho grid shortest path (best-so-far deposit)}
@@ -339,58 +347,64 @@ dead end sẽ fail và không đóng góp evaluation.
 
 \subsection{Độ phức tạp và ý nghĩa của hội tụ}
 
-Với một path có chiều dài $L$ (số bước), một ant mất $O(L)$ thời gian để chọn
-và kiểm tra các move, vì mỗi lần chọn xét tối đa tám neighbour. Một vòng do đó
-tốn $O(n_{\mathrm{ants}}L)$ cộng với chi phí cập nhật pheromone. Phần cài đặt
-thưa chỉ chạm vào các edge đã được deposit, không chạm vào $\Theta(|V|)$ edge
-của lưới, điều này quan trọng trên các bản đồ $512\times512$. Bộ nhớ là
-$O(\text{touched edges}+L)$ cho mỗi kết quả ant và có thể tăng theo số
-pheromone edge thực sự được dùng.
+Với một path có độ dài $L$ bước, mỗi ant tốn $O(L)$ thời gian để lựa chọn và
+kiểm tra các bước đi vì mỗi bước chỉ xét tối đa tám neighbour. Do đó, một vòng
+lặp tốn thời gian $O(n_{\mathrm{ants}}L)$ cộng thêm chi phí cập nhật
+pheromone. Nhờ cấu trúc sparse, bản cài đặt chỉ thao tác trên các cạnh thực sự
+được deposit thay vì toàn bộ $\Theta(|V|)$ cạnh của lưới---điều đặc biệt quan
+trọng trên bản đồ $512\times512$. Bộ nhớ cần thiết là
+$O(\text{touched edges}+L)$ cho mỗi ant và tăng dần theo số lượng pheromone
+edge thực tế được sử dụng.
 
-Hội tụ của ACO trong dự án có một ý nghĩa chính xác nhưng giới hạn. Với mỗi
-seed, thuật toán ghi lại best-so-far cost sau mỗi vòng; figure báo cáo median
-và interquartile band trên các seed. Một đường cong giảm có nghĩa là
-exploration và pheromone reinforcement tìm được path hoàn chỉnh tốt hơn theo
-thời gian. Đó \emph{không} phải là chứng minh colony đã hội tụ đến global
-optimum, và một đường cong phẳng có thể chỉ có nghĩa là time budget đã hết.
-Budget 500\,ms đang hoạt động trên các bản đồ này, nên câu hỏi liên quan là
-thu được bao nhiêu chất lượng trong một budget cố định, chứ không phải liệu
-thuật toán có đạt optimum với thời gian vô hạn hay không.
+Khái niệm ``hội tụ'' (convergence) của ACO trong dự án mang ý nghĩa cụ thể
+nhưng có giới hạn. Ở mỗi seed, thuật toán ghi nhận best-so-far cost sau từng
+vòng lặp; biểu đồ sẽ vẽ giá trị median cùng dải IQR trên các seed. Đường cong
+đi xuống cho thấy quá trình exploration kết hợp củng cố pheromone đang tìm ra
+những path hoàn chỉnh tốt hơn theo thời gian. Tuy nhiên, điều đó \emph{không}
+chứng minh quần thể đã hội tụ về global optimum, và một đoạn đường cong nằm
+ngang đôi khi chỉ đơn thuần phản ánh việc hết time budget. Trên các bản đồ này,
+budget 500\,ms luôn là ràng buộc chặt, nên câu hỏi thực tế cần trả lời là thu
+được chất lượng lời giải đến đâu trong giới hạn thời gian cố định, thay vì
+đánh giá khả năng đạt optimum khi có thời gian vô hạn.
 
 \subsection{Vì sao heuristic naive phụ thuộc scale}
 
-Heuristic naive $\eta=1/(1+d)$ so sánh các candidate cell lân cận có khoảng
-cách đến goal chỉ chênh nhau vài đơn vị. Trên bản đồ $512\times512$, nơi $d$
-có thể lên đến hàng trăm, các weight chênh nhau $O(1/d)$, thường dưới một phần
-trăm. Trước khi path hoàn chỉnh đầu tiên được tìm thấy, mọi pheromone value
-đều bằng nhau, nên colony gần như là một random walk và hiếm khi đến được
-goal. Điều này giải thích success rate thấp của pure ACO baseline ở
-Chương~\ref{chap:results}; đó là tính chất của heuristic scale, không phải
-bằng chứng rằng cơ chế ant-colony vô dụng.
+Heuristic naive $\eta=1/(1+d)$ so sánh các ô lân cận có khoảng cách đến goal
+chỉ chênh nhau vài đơn vị. Trên bản đồ $512\times512$, khi $d$ lên tới hàng
+trăm, sự chênh lệch trọng số giữa các hướng chỉ ở mức $O(1/d)$ (thường dưới
+1\%). Trước khi tìm được path hoàn chỉnh đầu tiên, mọi giá trị pheromone đều
+bằng nhau, khiến đàn kiến gần như di chuyển theo kiểu random walk và rất hiếm
+khi chạm tới goal. Điều này giải thích success rate cực thấp của pure ACO
+baseline trong Chương~\ref{chap:results}: vấn đề bắt nguồn từ scale của
+heuristic chứ không có nghĩa cơ chế ant-colony hoàn toàn vô dụng.
 
-Biến thể informed chỉ thay heuristic bằng dạng excess-cost
+Biến thể informed khắc phục điều này bằng cách thay heuristic thành dạng
+excess-cost:
 \begin{equation}
   \eta_{uv}=\frac{1}{1+c(u,v)+h(v)-h(u)},
   \label{eq:aco-excess}
 \end{equation}
-trong đó $h$ hoặc là octile distance, hoặc là exact cost-to-go table từ một
-lần chạy Dijkstra. Với $h$ consistent, excess là không âm và heuristic
-thưởng cho các move tiến gần goal. Dijkstra potential được dựng một lần cho mỗi
-scenario, cache trên các seed, và bị loại khỏi ACO search timer; nó tốn
-$O(|V|\log|V|)$ preprocessing time và khoảng 2\,MiB bộ nhớ cho mảng
-$512\times512$ gồm các double 8 byte. Biến thể này do đó là một hybrid
-A$^*$--ACO method, không phải pure metaheuristic. Nó được báo cáo như
-extension của dự án, và kết quả phải được đọc với sự phân biệt đó.
+trong đó $h$ là octile distance hoặc bảng exact cost-to-go thu từ một lần chạy
+Dijkstra. Khi $h$ consistent, lượng dư (excess) luôn không âm và heuristic sẽ
+ưu tiên các bước đi tiến sát về goal. Bảng Dijkstra potential được xây dựng
+một lần cho mỗi scenario, dùng lại (cache) qua các seed và không tính vào
+search timer của ACO; chi phí tiền xử lý là $O(|V|\log|V|)$ thời gian và
+khoảng 2\,MiB bộ nhớ cho mảng số thực 8-byte (double) kích thước
+$512\times512$. Vì lý do đó, biến thể này là một phương pháp hybrid
+A$^*$--ACO chứ không còn là pure metaheuristic, và kết quả của nó cần được
+diễn giải dựa trên sự phân biệt này.
 
 \subsection{No Free Lunch}
 
-NFL theorem khẳng định rằng, nếu lấy trung bình trên mọi optimization problem,
-không thuật toán nào vượt trội so với mọi thuật toán khác. Nó không nói rằng mọi
-thuật toán đều tốt như nhau trên một lớp bài toán cố định; nó nói rằng tuyên bố
-vượt trội phổ quát là không biện minh được. Với dự án này, hệ quả thực tế là kết
-luận phải được phát biểu theo map family và theo metric. Một phương pháp nhanh
-trên phòng rộng có thể mất lợi thế trong mê cung rộng một cell, và một thuật
-toán trả path ngắn hơn có thể chậm hơn vì primitive operation của nó đắt hơn.
+NFL theorem khẳng định rằng khi lấy trung bình trên mọi optimization problem,
+không có thuật toán nào vượt trội hơn mọi thuật toán khác. Định lý không hàm ý
+rằng mọi thuật toán đều có hiệu năng như nhau trên một lớp bài toán cố định,
+mà nhắc nhở rằng mọi tuyên bố vượt trội phổ quát đều thiếu cơ sở. Trong phạm
+vi dự án, hệ quả thực tiễn là các kết luận phải được phát biểu gắn với từng
+map family và từng metric. Một phương pháp rất nhanh trên bản đồ phòng rộng
+có thể đánh mất lợi thế trong mê cung hành lang hẹp một ô, và một thuật toán
+tìm được path ngắn hơn lại có thể chạy chậm hơn do chi phí xử lý mỗi thao tác
+cơ sở quá lớn.
 
 \section{Tóm tắt các tính chất lý thuyết}
 \label{sec:theory-summary}
