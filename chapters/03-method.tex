@@ -88,7 +88,7 @@ generator dùng chung quy ước no-corner-cutting.
 
 \paragraph{Theta$^*$.}
 LOS predicate dùng supercover cell set ở Mục~\ref{sec:theta}. Heuristic luôn là
-Euclidean, và constructor chủ động không nhận heuristic override. Path
+Euclidean, và constructor chủ động không cho phép ghi đè heuristic. Path
 reconstruction đi theo any-angle parent link, không chỉ grid step; result
 validator kiểm tra LOS và obstacle contact cho từng segment. Quy tắc corner bảo
 thủ là thiết yếu đối với correctness contract; Bresenham LOS chỉ được giữ lại
@@ -120,7 +120,7 @@ corner-cutting) và dựng một lần cho mỗi scenario.
 \section{Kiểm chứng và testing}
 \label{sec:testing}
 
-Test suite gồm 145 test, tất cả đều active theo mặc định. Nó bao gồm parsing và
+Test suite gồm 145 test, toàn bộ đều được bật mặc định, bao phủ parsing và
 validation, corner-cutting behavior, LOS corner case, path contract, heuristic
 property, rank test và optimality check. Hai kiểm tra mạnh nhất là:
 \begin{itemize}
@@ -129,23 +129,23 @@ property, rank test và optimality check. Hai kiểm tra mạnh nhất là:
   \item JPS khớp cùng reference đó trên toàn bộ 70 scenario, với absolute
         difference bằng 0, và path trả về được kiểm tra độc lập là hợp lệ.
 \end{itemize}
-Trong main benchmark, toàn bộ 2{,}310 run có \texttt{valid=1}; không có
+Trong main benchmark, toàn bộ 2{,}310 run có \texttt{valid=1} và không có
 timeout. Trong JPS experiment, toàn bộ 210 dòng (A$^*$, JPS và JPS có cache) đều
 hợp lệ. Trong density experiment, toàn bộ 450 run (5 density $\times$ 30
 replicate $\times$ 3 thuật toán) đều thành công và hợp lệ. Các kiểm tra này là cơ
-sở để xem các tóm tắt cost và expanded node là đo lường trên thuật toán đúng,
-không phải trên thuật toán bị bug.
+sở để khẳng định số liệu cost và expanded node phản ánh đúng hành vi thuật toán,
+không phải do lỗi cài đặt.
 
 Dự án chỉ dùng Python standard library. Lệnh test và lệnh data validation được
-liệt kê ở Phụ lục~\ref{app:repro}. CI workflow chạy data verification và test
-suite trên Python 3.10 và 3.12; các measurement trong báo cáo được tạo trên
+liệt kê ở Phụ lục~\ref{app:repro}. Quy trình CI chạy kiểm chứng dữ liệu và test
+suite trên Python 3.10 và 3.12; các phép đo trong báo cáo được thực hiện trên
 Python 3.14.4.
 
 \section{Tái lập và bố cục artifact}
 \label{sec:artifact}
 
 \begin{sloppypar}
-Các experiment được điều khiển bằng các script thay vì thao tác thủ công:
+Các thực nghiệm được chạy tự động qua script thay vì thao tác thủ công:
 \texttt{jps\_experiments.py}, \texttt{aco\_experiments.py},
 \texttt{density\_scaling.py} và \texttt{memory\_probe.py} ghi CSV;
 \texttt{make\_figures.py} đọc các file curated trong \texttt{results/final/} và

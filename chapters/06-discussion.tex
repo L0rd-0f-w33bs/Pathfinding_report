@@ -27,9 +27,9 @@ khác biệt đó, kết luận sẽ dễ dẫn tới hiểu nhầm.
 \section{No Free Lunch và map family}
 \label{sec:discussion-nfl}
 
-No Free Lunch theorem không nói mọi thuật toán đều tốt như nhau trên mọi
-instance; nó nói không có thuật toán nào phổ quát tốt nhất trên mọi objective
-function. Benchmark ủng hộ phiên bản thực tế của phát biểu đó. JPS là phương
+No Free Lunch theorem không khẳng định mọi thuật toán đều có hiệu năng như nhau
+trên mọi instance; nó chỉ ra rằng không tồn tại một thuật toán tốt nhất trên
+mọi objective function. Benchmark ủng hộ phiên bản thực tế của phát biểu đó. JPS là phương
 pháp mạnh nhất cho exact grid shortest path trên các bản đồ này, nhưng lợi thế
 của nó không đồng đều: trên \texttt{maze512-1-0}, mọi corridor turn đều tạo ra
 jump point và median expansion ratio chỉ là 3.60$\times$, trong khi trên
@@ -38,9 +38,9 @@ room, \texttt{8room\_000} có median ratio 9.57$\times$ trong khi
 \texttt{64room\_000} có 708.08$\times$. Cấu trúc liên quan không chỉ là nhãn
 ``room'' hay ``maze''; đó là mật độ forced turn và độ dài các obstacle-free ray.
 
-Caveat tương tự áp dụng cho Theta$^*$. Gap âm của nó nói rằng any-angle path
+Lưu ý tương tự cũng áp dụng cho Theta$^*$. Gap âm của nó nói rằng any-angle path
 ngắn hơn grid path trên dataset này, nhưng gap được đo so với grid optimum của
-A$^*$, không phải so với một true any-angle optimum. Theta$^*$ không có global
+A$^*$, không phải so với nghiệm tối ưu any-angle thực sự. Theta$^*$ không có global
 any-angle optimality guarantee, và conservative LOS của nó chủ động từ chối một
 số segment ngắn hơn về hình học. Trên một movement model khác---ví dụ nếu cho
 phép corner cutting hoặc dùng một quy ước LOS khác---thứ hạng của Theta$^*$ và
@@ -53,7 +53,7 @@ median A$^*$ path cost giảm từ 41.435 xuống 18.950, và mọi median runti
 giảm. Nếu chỉ đọc runtime curve, ta có thể nghĩ density cao giúp các thuật toán;
 cột path cost cho thấy connected component chứa start và goal đã co lại. Đây là
 lý do báo cáo dùng median cùng với path length, expanded node và success rate,
-thay vì một con số headline duy nhất.
+thay vì một con số tổng hợp duy nhất.
 
 \section{Vị trí của hybrid ACO}
 \label{sec:discussion-hybrid}
@@ -70,7 +70,7 @@ thay vì che giấu sau một biến thể đã tuning.
 
 Trong khi đó, biến thể informed lại mang bản chất khác. Dù giữ nguyên bộ lấy
 mẫu path và cơ chế cập nhật pheromone của ACO, trọng số cạnh đã được bổ sung
-một cost-to-go potential. Khi dùng Dijkstra potential, success rate vọt lên
+một cost-to-go potential. Khi dùng Dijkstra potential, success rate tăng lên
 100\% trên room và 96.7\% trên maze (trường hợp duy nhất thất bại 0/30 là
 \texttt{maze512-1-0} scenario~9 do vượt ngưỡng \texttt{step\_limit}), kéo
 median gap xuống chỉ còn 0.0022 và 0.0045. Vì potential này exact đối với
@@ -78,7 +78,7 @@ movement model, đàn kiến thực chất đang tận dụng đúng loại thô
 mà A$^*$ sử dụng, đổi lại tốn khoảng 2\,MiB bộ nhớ và một bước tiền xử lý
 không nằm trong search timer được báo cáo. Do đó, kết luận xác đáng là một
 phương pháp hybrid informed search có thể đạt chất lượng lời giải cạnh tranh,
-chứ không thể suy ra rằng pure ant colony ngang ngửa với A$^*$.
+chứ không thể suy ra rằng pure ant colony đạt hiệu năng tương đương A$^*$.
 
 Ở mức cài đặt, biến thể informed chỉ ghi đè duy nhất hook \texttt{\_eta} và
 dùng lại toàn bộ mã nguồn ACO còn lại. Thiết kế này biến phép đối chiếu thành
@@ -101,11 +101,11 @@ và dictionary operation lớn hơn nhiều trên room rộng và maze rộng.
 Lợi thế này không phải một định lý rằng JPS luôn nhanh hơn. Worst case của JPS
 vẫn là $O(|E|\log|V|)$ khi hầu hết cell là jump point; maze rộng một cell gần
 với practical worst case, và median expansion ratio 3.60$\times$ của nó thấp hơn
-nhiều so với 708$\times$ của một room mở. Jump cache không cứu được
-implementation Python; nó giảm scanned cell nhưng thêm dictionary overhead. Một
-implementation biên dịch có thể thay đổi trade-off đó, nên báo cáo đưa ra cả
-runtime phụ thuộc ngôn ngữ và các count expanded node, scanned cell độc lập ngôn
-ngữ.
+nhiều so với 708$\times$ của một room mở. Jump cache không giúp cải thiện tốc
+độ trong bản cài đặt Python; nó giảm scanned cell nhưng làm tăng dictionary
+overhead. Một bản cài đặt bằng ngôn ngữ biên dịch có thể làm thay đổi sự đánh
+đổi đó, nên báo cáo trình bày đồng thời cả runtime phụ thuộc ngôn ngữ lẫn số
+expanded node và scanned cell độc lập ngôn ngữ.
 
 \section{\texorpdfstring{Theta$^*$: chất lượng path so với LOS cost}{Theta*: chất lượng path so với LOS cost}}
 \label{sec:discussion-theta}
@@ -119,10 +119,10 @@ muốn trajectory mượt thay vì cell-to-cell route.
 Cái giá cũng có thật. Theta$^*$ có median runtime cao nhất trong ba phương pháp
 deterministic (2{,}561.5\,ms tổng thể trong main run, so với 576.4\,ms của
 A$^*$ và 45.6\,ms của JPS), dù expanded-node count của nó gần với A$^*$. LOS
-predicate là lý do. Quy tắc supercover bảo thủ cũng là một giới hạn, không phải
-tính năng miễn phí: nó có thể từ chối một segment ngắn hơn về hình học chạm
-corner obstacle, như counterexample $3\times3$ cho thấy. Báo cáo vì vậy tránh
-tuyên bố Theta$^*$ là phương pháp ``chính xác nhất''. Nó là một search space
+predicate là lý do. Quy tắc supercover bảo thủ cũng là một giới hạn chứ không
+phải đặc điểm không tốn chi phí: nó có thể từ chối một segment ngắn hơn về hình
+học chạm góc obstacle, như counterexample $3\times3$ cho thấy. Vì vậy, báo
+cáo không gọi Theta$^*$ là phương pháp ``chính xác nhất''. Nó là một search space
 khác, và kết quả tốt chỉ được đánh giá so với reference và movement model đã cố
 định từ trước.
 
@@ -165,8 +165,7 @@ evidence hỗ trợ cùng với median và IQR, không phải global significanc
 Sample size của ACO lớn (2{,}100 run mỗi variant), nên p-value rất nhỏ là điều
 kỳ vọng ngay cả với effect vừa phải; các bảng do đó báo cáo effect size và
 success rate bên cạnh test. 30 seed là các draw độc lập, nhưng chúng dùng chung
-map và scenario, nên effective sample size để generalize qua các map nhỏ hơn
-2{,}100.
+map và scenario, nên cỡ mẫu hiệu dụng để khái quát hóa qua các bản đồ thực tế nhỏ hơn 2{,}100.
 
 \paragraph{Reproducibility.}
 Artifact có thể tái lập trên môi trường Python đã ghi, nhưng kết quả gắn với
@@ -187,8 +186,8 @@ semantics. Với ACO, variant nghịch đảo khoảng cách mặc định khôn
 nghị ở budget 500\,ms trên bản đồ kích thước này. Nếu có cost-to-go potential,
 informed variant là một hybrid hợp lý: nó đạt gap gần tối ưu với success cao, đổi
 lại preprocessing và một mảng 2\,MiB. Nếu mục tiêu là nghiên cứu pure
-metaheuristics, baseline phù hợp là naive variant, và failure của nó nên được báo
-cáo thay vì bị thay bằng hybrid.
+metaheuristics, baseline phù hợp là naive variant, và kết quả thất bại của nó
+nên được giữ nguyên báo cáo thay vì thay thế bằng biến thể hybrid.
 
 Cuối cùng, lựa chọn metric cũng quan trọng như lựa chọn thuật toán. Một so sánh
 chỉ dựa vào runtime sẽ làm implementation Python trông như thuộc tính của thuật

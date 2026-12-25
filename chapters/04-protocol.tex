@@ -35,11 +35,11 @@ Tổng & & 277{,}300 & 14{,}521 & 70 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\linewidth}
-\footnotesize Các scenario file là một subsample có seed của file MovingAI đầy
-đủ; seed được suy ra từ hash của tên file. Dữ liệu đầy đủ có thể được khôi
-phục từ bản backup bị ignore được mô tả trong README của dự án. Cột
-\texttt{bucket} không phải là khóa duy nhất; phần cài đặt dùng
-\texttt{(map, start, goal)} hoặc scenario index. Nguồn:
+\footnotesize Các scenario file là tập con được lấy mẫu theo seed xác định từ
+file MovingAI đầy đủ; seed được suy ra từ hash của tên file. Dữ liệu đầy đủ có
+thể được khôi phục từ bản sao lưu nội bộ (không theo dõi bởi Git) được mô tả
+trong README của dự án. Cột \texttt{bucket} không phải khóa duy nhất; bản cài
+đặt dùng \texttt{(map, start, goal)} hoặc scenario index. Nguồn:
 \texttt{Data/*.map} và \texttt{Data/*.scen} trong repository của dự án.
 \end{minipage}
 \end{table}
@@ -105,7 +105,7 @@ mà phương pháp $M$ trả về. Optimality gap là
 \end{equation}
 A$^*$ và JPS phải có gap $0$ trên mọi scenario; đây cũng là một correctness
 check. Theta$^*$ có thể có gap âm vì any-angle path có thể ngắn hơn optimal grid
-path; giá trị âm là một phát biểu về search space, không phải lỗi. ACO báo cáo
+path; giá trị âm phản ánh sự khác biệt về search space, không phải lỗi. ACO báo cáo
 median và IQR của gap trên các successful run; failed run được tính trong
 success rate nhưng không thể đóng góp gap hữu hạn.
 
@@ -206,7 +206,7 @@ Các kiểm soát fairness gồm:
   \item phân biệt rõ pure ACO baseline và informed hybrid extension.
 \end{itemize}
 
-Còn hai caveat được nhắc lại ở Chương~\ref{chap:discussion}. Thứ nhất, runtime
+Còn hai lưu ý quan trọng sẽ được thảo luận sâu hơn ở Chương~\ref{chap:discussion}. Thứ nhất, runtime
 phụ thuộc vào implementation và ngôn ngữ; báo cáo do đó dùng expanded node và
 scanned cell như các language-independent measure bổ sung. Thứ hai, informed ACO
 có lợi thế preprocessing dưới dạng một exact cost-to-go table. Chất lượng của nó

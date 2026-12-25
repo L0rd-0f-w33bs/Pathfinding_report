@@ -64,10 +64,17 @@ là true minimum cost từ $v$ đến goal theo movement model ở Mục~\ref{se
 \end{proposition}
 
 \begin{proof}
-Path không có obstacle với $m$ bước diagonal và $M-m$ bước straight là một
-lower bound cho mọi path hợp lệ giữa hai cell, vì mỗi bước diagonal có cost ít
-nhất $1$ và Manhattan displacement cần ít nhất $M$ bước tổng cộng. Obstacle
-chỉ làm mất các path khả dĩ, không thể tạo ra path ngắn hơn.
+Xét bất kỳ path hợp lệ nào đi hết độ lệch $(dx,dy)$ gồm $d$ bước diagonal và
+$s$ bước straight. Vì mỗi bước diagonal giảm đồng thời cả $|dx|$ lẫn $|dy|$
+nhiều nhất $1$ đơn vị, còn mỗi bước straight chỉ giảm một trong hai nhiều nhất
+$1$ đơn vị, ta có $d + s \ge M$ và $2d + s \ge |dx| + |dy| = M + m$. Mặt khác,
+cost của path là $s + \sqrt{2}d = (d+s) + (\sqrt{2}-1)d$. Với trường hợp
+$d \le m$, từ $s \ge M + m - 2d$ suy ra
+$s + \sqrt{2}d \ge M + m - (2-\sqrt{2})d \ge M + m - (2-\sqrt{2})m = M + (\sqrt{2}-1)m$.
+Với trường hợp $d \ge m$, từ $d+s \ge M$ suy ra
+$s + \sqrt{2}d \ge M + (\sqrt{2}-1)d \ge M + (\sqrt{2}-1)m$. Do đó
+$h_{\mathrm{octile}}(v)$ là lower bound chặt trên lưới trống; obstacle chỉ có
+thể loại bỏ các path khả dĩ chứ không làm giảm chi phí tối thiểu.
 \end{proof}
 
 \begin{proposition}[Consistency]
@@ -161,7 +168,7 @@ bốn quy tắc:
 \end{enumerate}
 Quy tắc~3 đặc biệt quan trọng đối với bước chéo đơn vị: mỗi bước diagonal
 luôn đi qua giao điểm của bốn ô, nên nếu từ chối mọi giao điểm góc thì toàn
-bộ cạnh diagonal sẽ bị loại và Theta$^*$ âm thầm suy biến thành tìm kiếm
+bộ cạnh diagonal sẽ bị loại và Theta$^*$ tự động suy biến thành tìm kiếm
 four-connected. Do đó, bản cài đặt kiểm tra xem góc bị chạm có thuộc một
 \emph{obstacle} cell hay không, thay vì bác bỏ mọi góc. Một phép kiểm tra LOS
 có độ phức tạp $O(L)$ theo chiều dài đoạn thẳng; vì được gọi cho từng
@@ -221,13 +228,14 @@ cho bước diagonal. Một neighbour $n$ là \emph{forced} nếu nó không nat
 mọi path từ $p$ đến $n$ tránh $x$ đều dài hơn path đi qua $x$. JPS prune đúng
 những neighbour không natural và không forced.
 
-Quy tắc no-corner-cutting thay đổi phân tích forced neighbour. Khi bước trước
-là diagonal và hợp lệ, cả hai side cell cạnh diagonal đều phải free; với điều
-kiện đó, bước diagonal không có forced neighbour. Một bước cardinal có thể có
-forced orthogonal neighbour và forced diagonal neighbour khi obstacle phía sau
-node hiện tại chặn đường detour natural. Phần cài đặt theo biến thể này. Bỏ
-qua forced diagonal sẽ khiến JPS trả về một path có thể đến được nhưng không
-optimal; test suite có một counterexample $3\times3$ nhỏ cho trường hợp đó.
+Quy tắc no-corner-cutting làm thay đổi phân tích forced neighbour. Khi bước
+trước là diagonal và hợp lệ, cả hai ô kề cạnh của bước diagonal đều phải free;
+dưới điều kiện đó, bước diagonal không phát sinh forced neighbour. Ngược lại,
+một bước cardinal có thể có cả forced orthogonal neighbour lẫn forced diagonal
+neighbour khi obstacle phía sau node hiện tại chặn đường vòng tự nhiên. Bản cài
+đặt tuân theo đúng quy tắc này: bỏ qua forced diagonal sẽ khiến JPS trả về một
+path hợp lệ nhưng không tối ưu, và test suite đã có một counterexample
+$3\times3$ minh họa trường hợp đó.
 
 \subsection{Jump point và phép jump}
 
@@ -376,7 +384,7 @@ trăm, sự chênh lệch trọng số giữa các hướng chỉ ở mức $O(1
 bằng nhau, khiến đàn kiến gần như di chuyển theo kiểu random walk và rất hiếm
 khi chạm tới goal. Điều này giải thích success rate cực thấp của pure ACO
 baseline trong Chương~\ref{chap:results}: vấn đề bắt nguồn từ scale của
-heuristic chứ không có nghĩa cơ chế ant-colony hoàn toàn vô dụng.
+heuristic chứ không hàm ý cơ chế ant-colony kém hiệu quả về bản chất.
 
 Biến thể informed khắc phục điều này bằng cách thay heuristic thành dạng
 excess-cost:
@@ -412,7 +420,7 @@ cơ sở quá lớn.
 \begin{table}[htbp]
 \centering
 \caption{Các tính chất lý thuyết của bốn phương pháp dùng trong báo cáo.
-A$^*$ và JPS là deterministic; ACO là stochastic.}
+A$^*$, Theta$^*$ và JPS là deterministic; ACO là stochastic.}
 \label{tab:theory-summary}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -430,7 +438,7 @@ ACO & không$^\ddagger$ & không & $\eta$ hoặc potential & $O(n_{\mathrm{ants}
 \begin{minipage}{\linewidth}
 \footnotesize $^\dagger$ Với các pruning rule và điều kiện heuristic ở
 Mục~\ref{sec:jps}. $^\ddagger$ Stochastic search không complete trong một
-budget hữu hạn; chạy lặp lại có thể fail. Với ACO, ``evaluations'' đếm các
+budget hữu hạn; chạy lặp lại vẫn có thể thất bại. Với ACO, ``evaluations'' đếm các
 path hoàn chỉnh, không phải expanded node. Bound thời gian của Theta$^*$ tính
 $L$ cho một LOS test; chi phí thực tế phụ thuộc vào số shortcut được kiểm tra.
 \end{minipage}

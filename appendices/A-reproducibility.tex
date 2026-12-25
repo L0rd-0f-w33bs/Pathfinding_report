@@ -15,7 +15,7 @@ python3 tasks.py test
 
 Trên máy tạo báo cáo, test suite báo \texttt{Ran 145 tests} trong 78.334\,s và kết
 thúc với \texttt{OK}. Data verification kiểm tra bảy bản đồ, 70 scenario, tính
-walkable của endpoint và warning về \texttt{bucket} bị trùng. Main benchmark được
+walkable của endpoint và cảnh báo trùng cột \texttt{bucket}. Main benchmark được
 sinh với movement model ở Mục~\ref{sec:problem}: 8-connected, không corner
 cutting.
 
@@ -43,9 +43,9 @@ PYTHONPATH=src python3 scripts/memory_probe.py \
   --out-dir results/memory
 \end{lstlisting}
 
-Tài liệu CLI trong README của dự án ghi rằng \texttt{tasks.py} không expose tùy
-chọn ACO time-budget; lệnh module trực tiếp ở trên do đó được dùng cho full run.
-Các TUNE sweep có driver riêng trong \texttt{scripts/aco\_experiments.py sweep}
+Tài liệu CLI trong README của dự án ghi rằng \texttt{tasks.py} không mở tùy
+chọn ACO time-budget; lệnh module trực tiếp ở trên do đó được dùng cho toàn bộ
+quá trình chạy. Các TUNE sweep có driver riêng trong \texttt{scripts/aco\_experiments.py sweep}
 và dùng \texttt{Data/tune\_data/sample.scen}. Các báo cáo ACO trong main
 benchmark và informed result là các file CSV khác nhau vì chúng là hai phương
 pháp khác nhau, không phải vì khác split.
@@ -70,9 +70,9 @@ PDF cho LaTeX; các SVG nguồn được giữ nguyên trong thư mục báo cá
 
 \section{Nguồn gốc dữ liệu và figure}
 
-Các file trong \texttt{Pathfinding\_report/data/} là bản sao byte-identical của
+Các file trong \texttt{Pathfinding\_report/data/} là bản sao giống hệt từng byte của
 các file curated trong \texttt{Pathfinding/results/final/}. Tám file SVG trong
-\texttt{Pathfinding\_report/figures/} là bản sao byte-identical của
+\texttt{Pathfinding\_report/figures/} là bản sao giống hệt từng byte của
 \texttt{Pathfinding/docs/figures/}. Các bản PDF trong \texttt{figures/pdf/} được
 sinh từ các SVG đó. Bảng môi trường của báo cáo
 (Bảng~\ref{tab:environment}) ghi timestamp và commit từ các file \texttt{env.json}

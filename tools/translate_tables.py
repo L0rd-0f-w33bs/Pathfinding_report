@@ -53,7 +53,7 @@ REPLACEMENTS = [
         "Theta$^*$ has a negative gap because any-angle paths can be shorter than grid paths. "
         "The ACO naive gap is based on only 30 successful runs (room); it has no successful maze run. "
         "Source: \\path{results/final/main.csv}.",
-        "A$^*$ và JPS có gap đúng bằng 0 trên mọi scenario (đã kiểm chứng so với theoretical optimum); "
+        "A$^*$ và JPS có gap đúng bằng 0 trên mọi scenario (đã kiểm chứng so với reference optimum); "
         "Theta$^*$ có gap âm vì any-angle path có thể ngắn hơn grid path. Gap của ACO naive chỉ dựa trên "
         "30 successful run (room); nó không có successful maze run nào. Nguồn: "
         "\\path{results/final/main.csv}.",
@@ -173,7 +173,7 @@ REPLACEMENTS = [
         "speed-up at the highest density (percolation reduces the connected component). "
         "Source: \\path{results/final/density_scaling.csv}.",
         "A$^*$ là reference nên gap của nó không áp dụng. Median A$^*$ path cost giảm từ 41.435 "
-        "ở density 30\\% xuống 18.950 ở density 40\\%, điều này giải thích speed-up bề ngoài ở "
+        "ở density 30\\% xuống 18.950 ở density 40\\%, điều này giải thích mức tăng tốc biểu kiến ở "
         "density cao nhất (percolation làm connected component co lại). Nguồn: "
         "\\path{results/final/density_scaling.csv}.",
     ),
@@ -202,7 +202,7 @@ REPLACEMENTS = [
         "scenario (or scenario and seed); McNemar tests compare paired success indicators; "
         "Mann--Whitney tests compare gap distributions conditional on success.",
         "Các kiểm định thống kê two-sided cho các so sánh chính. Wilcoxon test được paired theo "
-        "scenario (hoặc scenario và seed); McNemar test so sánh paired success indicator; "
+        "scenario; McNemar test so sánh paired success indicator theo cặp (scenario, seed); "
         "Mann--Whitney test so sánh phân phối gap conditional on success.",
     ),
     (

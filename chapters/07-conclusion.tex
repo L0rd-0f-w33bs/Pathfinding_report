@@ -23,10 +23,10 @@ gap 0.24\% (trường hợp duy nhất thất bại 0/30 là \texttt{maze512-1-0
 scenario~9 do optimal path vượt quá \texttt{step\_limit}), đổi lại tốn khoảng
 2\,MiB bộ nhớ cho mảng potential và chưa tính thời gian tiền xử lý vào search
 timer. Đây là một mở rộng hybrid giàu ý nghĩa, song không thể coi là bằng
-chứng cho thấy pure ant colony sánh ngang với heuristic search.
+chứng cho thấy pure ant colony đạt hiệu năng tương đương heuristic search.
 
 Thực nghiệm thay đổi mật độ vật cản cũng rút ra một lưu ý phương pháp luận
-quan trọng: mức tăng tốc bề ngoài tại obstacle density 40\% thực chất bắt nguồn
+quan trọng: mức tăng tốc biểu kiến tại obstacle density 40\% thực chất bắt nguồn
 từ hiện tượng percolation làm thu hẹp connected component, chứ không phải do
 thuật toán chạy nhanh hơn. Kết hợp với sự biến thiên lợi thế của JPS theo từng
 map family, kết quả này củng cố quan điểm rằng các kết luận thực nghiệm phải
@@ -38,10 +38,11 @@ Lunch theorem.
 
 Một số mở rộng sẽ làm kết luận mạnh hơn:
 \begin{itemize}
-  \item \textbf{Thêm metaheuristic.} Một GA hoặc PSO baseline sẽ kiểm tra liệu
-        failure của pure ACO có đặc thù cho heuristic của nó hay không. Extension
-        SPSO/3D UAV tùy chọn trên DEM terrain~\cite{phung2021spso} chưa được thực
-        hiện; đó là bước tiếp theo tự nhiên cho phần bonus của chủ đề.
+  \item \textbf{Thêm metaheuristic.} Một GA hoặc PSO baseline sẽ kiểm chứng liệu
+        hạn chế của pure ACO chỉ xuất phát từ hàm heuristic hay phổ biến ở các
+        metaheuristic khác. Phần mở rộng SPSO/3D UAV tùy chọn trên DEM
+        terrain~\cite{phung2021spso} chưa được triển khai; đó là bước tiếp theo
+        tự nhiên cho phần mở rộng của chủ đề.
   \item \textbf{Benchmark lớn hơn và đa dạng hơn.} Thêm scenario mỗi bản đồ, thêm
         map family, weighted grid và bản đồ lớn hơn sẽ kiểm tra external
         validity. 70 scenario hiện tại đủ cho một so sánh rõ ràng nhưng chưa đủ
@@ -55,8 +56,8 @@ Một số mở rộng sẽ làm kết luận mạnh hơn:
         định lượng chi phí của conservative LOS.
   \item \textbf{Heuristic và budget tốt hơn cho ACO.} Budget lớn hơn, nhiều ant
         hơn, và potential được học hoặc phân cấp có thể cải thiện informed
-        variant. Phân tích failure trong báo cáo cho thấy heuristic scale là thứ
-        cần sửa trước tiên.
+        variant. Phân tích failure trong báo cáo cho thấy heuristic scale là
+        yếu tố cần giải quyết trước tiên.
   \item \textbf{Thêm ablation.} Một corner-cutting ablation có hệ thống, một
         heuristic ablation cho A$^*$, và so sánh supercover với Bresenham LOS
         trên bản đồ thật sẽ làm design space rõ ràng hơn.
